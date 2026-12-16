@@ -262,7 +262,7 @@
   onAuthStateChanged(auth, async u => {
     if (!u || started) return;
     try {
-      if (!(await getDoc(doc(db, 'admins', u.uid))).exists()) { await signOut(auth); $('authErr').textContent = '管理者権限がありません'; return; }
+      if (!['owner', 'admin'].includes((await getDoc(doc(db, 'admins', u.uid))).data()?.role)) { await signOut(auth); $('authErr').textContent = '管理者権限がありません'; return; }
     } catch (er) { $('authErr').textContent = '権限を確認できません：' + er.code; return; }
     started = true; $('authGate').remove(); startUsers(); startAnn();
   });

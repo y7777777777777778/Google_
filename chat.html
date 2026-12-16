@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!--GAS_SHIM-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>チャット</title>
+<style>
+:root{
+  --bg:#000; --bg2:#1C1C1E; --bg3:#2C2C2E;
+  --sep:rgba(84,84,88,.55); --sep2:rgba(84,84,88,.3);
+  --fill:rgba(120,120,128,.2); --fill2:rgba(120,120,128,.14);
+  --t1:#fff; --t2:rgba(235,235,245,.62); --t3:rgba(235,235,245,.32);
+  --blue:#0A84FF; --blue-l:#409CFF; --green:#30D158; --red:#FF453A; --orange:#FF9F0A;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased;
+  height:100vh;height:100dvh;
+}
+.app{display:flex;height:100%;background:
+  radial-gradient(ellipse 120% 60% at 10% -10%,#0d2550 0%,transparent 55%),
+  radial-gradient(ellipse 80% 60% at 95% 110%,#120828 0%,transparent 55%),#03060f}
+
+/* ── サイドバー ── */
+#side{width:320px;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--sep);background:rgba(28,28,30,.78);min-height:0}
+.side-head{padding:14px 16px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.side-head h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
+#me{font-size:11px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.search{padding:4px 12px 10px}
+.search input{width:100%;padding:9px 12px;border-radius:10px;border:none;background:var(--fill);color:var(--t1);font:16px inherit;outline:none}
+.search input::placeholder{color:var(--t3)}
+.search input:disabled{opacity:.5}
+#roomList{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 6px 10px;min-height:0}
+.sec{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);padding:12px 10px 4px}
+.item{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.item:hover{background:var(--fill2)}
+.item.active{background:rgba(10,132,255,.22)}
+.av{position:relative;width:42px;height:42px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(155deg,#807efc,#3532c6)}
+.av.pub{background:linear-gradient(155deg,#2090ff,#0055d4);font-size:20px}
+.dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid #1c1c1e}
+.dot.off{display:none}
+.imeta{flex:1;min-width:0}
+.irow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.iname{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itime{font-size:11px;color:var(--t3);flex-shrink:0}
+.iprev{font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty{padding:18px 12px;font-size:13px;color:var(--t3);line-height:1.6}
+
+/* ── メイン ── */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.main-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--sep);background:rgba(28,28,30,.82);flex-shrink:0}
+#backBtn{display:none;width:34px;height:34px;border-radius:50%;border:none;background:var(--fill);color:var(--blue-l);font-size:20px;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.hmeta{min-width:0}
+#roomTitle{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#roomSub{font-size:12px;color:var(--t3);margin-top:1px}
+#roomSub.on{color:var(--green)}
+#msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-height:0;-webkit-user-select:text;user-select:text}
+.ds{align-self:center;margin:10px 0 6px;font-size:11px;color:var(--t3);background:var(--fill2);padding:3px 12px;border-radius:10px}
+.row{display:flex;flex-direction:column;max-width:78%}
+.row.me{align-self:flex-end;align-items:flex-end}
+.row.other{align-self:flex-start;align-items:flex-start}
+.who{font-size:11px;color:var(--blue-l);font-weight:600;margin:6px 6px 2px}
+.line{display:flex;align-items:flex-end;gap:6px}
+.row.me .line{flex-direction:row-reverse}
+.bub{padding:8px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.row.me .bub{background:var(--blue);border-bottom-right-radius:6px}
+.row.other .bub{background:var(--bg3);border-bottom-left-radius:6px}
+.bub a{color:inherit;text-decoration:underline}
+.t{font-size:10px;color:var(--t3);flex-shrink:0;margin-bottom:2px}
+.nomsg{margin:auto;color:var(--t3);font-size:14px;text-align:center;line-height:1.7}
+
+.composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--sep);background:rgba(28,28,30,.82);flex-shrink:0}
+.namerow{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--t3)}
+.namerow input{flex:1;max-width:200px;padding:5px 9px;border-radius:8px;border:none;background:var(--fill);color:var(--blue-l);font:16px inherit;outline:none}
+.sendrow{display:flex;align-items:flex-end;gap:8px}
+#input{flex:1;resize:none;max-height:120px;padding:9px 14px;border-radius:20px;border:none;background:var(--fill);color:var(--t1);font:16px/1.4 inherit;outline:none}
+#input::placeholder{color:var(--t3)}
+#sendBtn{width:38px;height:38px;border-radius:50%;border:none;background:var(--blue);color:#fff;font-size:18px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+#sendBtn:disabled,#input:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;color:var(--orange);margin-top:6px;min-height:0}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(44,44,46,.97);border:.5px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 16px;font-size:13px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:700px){
+  #side{width:100%;border-right:none}
+  #main{display:none}
+  .app.in-room #side{display:none}
+  .app.in-room #main{display:flex}
+  #backBtn{display:flex}
+  .row{max-width:86%}
+}
+
+/* ── LINE風テーマ ── */
+:root{
+  color-scheme:light;
+  --bg:#fff; --bg2:#fff; --bg3:#fff;
+  --sep:#e5e5e5; --sep2:#eee;
+  --fill:#f2f3f5; --fill2:#f5f5f5;
+  --t1:#111; --t2:#777; --t3:#999;
+  --blue:#06C755; --blue-l:#06a344; --green:#06C755;
+}
+.app,#side{background:#fff}
+#main{background:#8CABD9}
+.item{border-radius:8px}
+.item.active{background:#ececec}
+.dot{border-color:#fff}
+.badge{background:#06C755}
+.main-head{background:#8CABD9;border-bottom:none}
+#backBtn{background:transparent;color:#111;font-size:28px}
+#roomSub,#roomSub.on{color:#2f3b52}
+.composer{background:#fff}
+#toast{background:rgba(0,0,0,.8);color:#fff}
+
+#msgs{gap:6px}
+.ds{color:#fff;background:rgba(0,0,0,.2)}
+.nomsg{color:#fff}
+.t{color:#3d4c66}
+.who{color:#2f3b52;font-weight:400;margin:0 2px 3px}
+.bub{position:relative;color:#111;border-radius:18px}
+.row.me .bub{background:#8DE055;border-bottom-right-radius:18px}
+.row.other .bub{background:#fff;border-bottom-left-radius:18px}
+.row.other{flex-direction:row;align-items:flex-start;gap:9px}
+.col{min-width:0}
+.mav{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;background:#6b7fa3}
+.mav.blank{height:0;background:none}
+.row.first .bub::before{content:'';position:absolute;top:5px;border-bottom:10px solid transparent}
+.row.other.first .bub::before{left:-5px;border-right:12px solid #fff}
+.row.me.first .bub::before{right:-5px;border-left:12px solid #8DE055}
+[hidden]{display:none!important}
+.row.me .t{text-align:right}
+.bub{cursor:pointer}
+.quote{font-size:12px;opacity:.65;border-bottom:1px solid rgba(0,0,0,.15);padding-bottom:4px;margin-bottom:4px}
+#replyBar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#666;padding:0 4px 6px}
+#replyText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#replyClose,#emojiBtn{border:none;background:none;cursor:pointer;font-size:22px;flex-shrink:0;color:#666}
+#emojiBtn{height:38px}
+#imgBtn{border:none;background:none;cursor:pointer;font-size:20px;height:38px;flex-shrink:0}
+.bub img{display:block;max-width:min(220px,55vw);max-height:260px;border-radius:10px}
+#adminBtn{margin-left:auto;border:none;background:none;font-size:22px;cursor:pointer}
+#admin{display:flex;flex-direction:column;gap:8px;max-height:50%;overflow-y:auto;flex-shrink:0;padding:10px 14px;background:#fff;color:#111;border-bottom:1px solid #ddd;font-size:13px}
+#admin>*{flex-shrink:0}
+.ca-row,.ca-tags{display:flex;flex-wrap:wrap;gap:6px}
+#admin input:not([type=checkbox]){flex:1;min-width:90px;padding:6px 10px;border-radius:8px;border:1px solid #ddd;font:16px inherit}
+#admin button{padding:6px 10px;border-radius:8px;border:1px solid #ddd;background:#f2f3f5;color:#111;cursor:pointer}
+#lightbox{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lightbox img{max-width:100%;max-height:100%}
+#emojiPanel{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:6px}
+#emojiPanel button{border:none;background:none;font-size:26px;cursor:pointer}
+#menu{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+#menu div{width:100%;max-width:420px;background:#fff;border-radius:16px 16px 0 0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+#menu button{display:block;width:100%;padding:13px;border:none;background:none;font-size:16px;color:#111;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside id="side">
+    <div class="side-head"><h1>💬 チャット</h1><span id="me"></span></div>
+
+    <div class="search"><input id="searchInput" placeholder="友だちを検索" autocomplete="off"></div>
+    <div id="roomList"></div>
+  </aside>
+  <section id="main">
+    <header class="main-head">
+      <button id="backBtn" type="button" aria-label="戻る">‹</button>
+      <div class="hmeta"><div id="roomTitle"></div><div id="roomSub"></div></div>
+      <button id="adminBtn" type="button" title="チャット管理" hidden>⚙</button>
+    </header>
+    <div id="admin" hidden>
+      <b>全体チャット管理</b>
+      <label><input type="checkbox" id="caClosed"> チャットを閉鎖</label>
+      <div class="ca-row"><input id="caBanIn" placeholder="BANする表示名" maxlength="20"><button type="button" data-add="ban">追加</button></div>
+      <div class="ca-tags" id="caBan"></div>
+      <div class="ca-row"><input id="caNgIn" placeholder="NGワード" maxlength="50"><button type="button" data-add="ng">追加</button></div>
+      <div class="ca-tags" id="caNg"></div>
+      <div class="ca-row"><input id="caKey" placeholder="キーワード" maxlength="50"><input id="caReply" placeholder="bot返信" maxlength="200"><input id="caName" placeholder="bot名（任意）" maxlength="20"><button type="button" data-add="kw">登録</button></div>
+      <div class="ca-tags" id="caKw"></div>
+      <div><button type="button" id="caDelAll">🗑 メッセージ全件削除</button></div>
+    </div>
+    <div id="msgs"></div>
+    <div class="composer">
+      <div class="namerow" id="nameRow"><span>表示名</span><input id="nameInput" maxlength="20" placeholder="名無し"><span>⚠ 本名は使わないでください</span></div>
+      <div id="replyBar" hidden><span id="replyText"></span><button id="replyClose" type="button">×</button></div>
+      <div id="emojiPanel" hidden></div>
+      <div class="sendrow">
+        <button id="imgBtn" type="button" aria-label="画像" hidden>📷</button>
+        <input type="file" id="imgFile" accept="image/*" hidden>
+        <button id="emojiBtn" type="button" aria-label="絵文字">☺</button>
+        <textarea id="input" rows="1" maxlength="200" placeholder="メッセージ..."></textarea>
+        <button id="sendBtn" type="button" aria-label="送信">➤</button>
+      </div>
+      <div class="note" id="note"></div>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+<div id="lightbox" hidden><img id="lightImg" alt=""></div>
+<div id="menu" hidden><div>
+  <button type="button" data-act="reply">返信</button>
+  <button type="button" data-act="copy">コピー</button>
+  <button type="button" data-act="zoom" id="zoomBtn">画像を拡大</button>
+  <button type="button" data-act="del" id="delBtn">送信取消</button>
+  <button type="button" data-act="adel" id="adelBtn">管理者削除</button>
+  <button type="button" data-act="close">キャンセル</button>
+</div></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import{getFirestore,collection,query,orderBy,limit,onSnapshot,doc,getDoc,getDocs,where,addDoc,serverTimestamp,setDoc,updateDoc,deleteField,deleteDoc,writeBatch,arrayUnion,arrayRemove}
+  from"https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+const db=getFirestore(initializeApp({
+  apiKey:"AIzaSyDmv5WbPp6298HNLSOa6h0AMuieM0H6l1s",
+  authDomain:"fir-66339.firebaseapp.com",
+  projectId:"fir-66339",
+  storageBucket:"fir-66339.firebasestorage.app",
+  messagingSenderId:"876017617963",
+  appId:"1:876017617963:web:5ba304f8f6e0d9dff0ae6e"
+},"chat_main"));
+
+const $=id=>document.getElementById(id);
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+const tsMs=m=>{const t=m&&m.ts;if(t&&t.toMillis)return t.toMillis();if(t&&t.seconds)return t.seconds*1000;return Date.now();};
+const pad=n=>String(n).padStart(2,'0');
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const DAYS=['日','月','火','水','木','金','土'];
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();};
+const dayLabel=ms=>{const d=new Date(ms);return (d.getMonth()+1)+'月'+d.getDate()+'日（'+DAYS[d.getDay()]+'）';};
+const pairKey=(a,b)=>[a,b].sort().join('_');
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),ms||2600);}
+
+/* ── 自分の情報（peji と同じ localStorage を使用） ── */
+const LS_KEY='au2_username';
+const loginName=lsGet(LS_KEY)||'';
+let myId=null,myDisplay=loginName;
+$('nameInput').value=lsGet('chatName')||loginName||'名無し';
+const getChatName=()=>$('nameInput').value.trim()||lsGet('chatName')||myDisplay||'名無し';
+$('nameInput').addEventListener('change',()=>{const n=$('nameInput').value.trim();if(n)lsSet('chatName',n);updateComposer();});
+
+/* ── 状態 ── */
+let users=new Map(),presenceDocs=[],pubMsgs=[],dmMsgs=[];
+let cur={type:'pub',pid:null};
+let chatClosed=false,chatBanned=[],ngWords=[],commandsList=[];
+let replyTo=null,menuMsg=null,dmReads=new Map(),sentRead={};
+let pubReads=new Map(),meReady=false,keywords=[];
+let clientId=lsGet('chat2_cid');
+if(!clientId){clientId='c_'+Date.now().toString(36)+Math.random().toString(36).slice(2);lsSet('chat2_cid',clientId);}
+const readerId=()=>myId||clientId;
+const isOwn=m=>cur.type==='pub'?(m.cid===clientId||(!!myId&&m.uid===myId)):m.from===myId;
+const canDel=m=>!m.deleted&&!!m.ts&&isOwn(m)&&Date.now()-tsMs(m)<=2*60*60*1000;
+const cancelText=m=>((cur.type==='pub'?m.name:m.fromName)||'不明')+'がメッセージの送信を取り消しました。';
+let reads={};try{reads=JSON.parse(lsGet('chat2_reads')||'{}')||{};}catch(e){reads={};}
+const rk=k=>(myId||'anon')+':'+k;
+const getRead=k=>reads[rk(k)];
+function setRead(k,v){if(reads[rk(k)]===v)return false;reads[rk(k)]=v;lsSet('chat2_reads',JSON.stringify(reads));return true;}
+
+/* ── ユーザー・在席 ── */
+const FRESH=90*1000;
+const presTs=p=>(p.ts&&p.ts.seconds)?p.ts.seconds*1000:(p.localTs||0);
+function isOnline(uid){
+  return presenceDocs.some(p=>p.uid===uid&&!p.away&&Date.now()-presTs(p)<FRESH);
+}
+const onlineCount=()=>presenceDocs.filter(p=>Date.now()-presTs(p)<FRESH).length;
+const nameOf=(pid,m)=>{const u=users.get(pid);if(u&&u.name)return u.name;if(m)return m.from===pid?m.fromName:m.toName;return '不明';};
+
+async function findMe(){
+  if(!loginName)return;
+  try{
+    let snap=await getDocs(query(collection(db,'users'),where('name','==',loginName)));
+    if(snap.empty)snap=await getDocs(query(collection(db,'users'),where('username','==',loginName)));
+    if(!snap.empty){myId=snap.docs[0].id;myDisplay=snap.docs[0].data().name||loginName;}
+  }catch(e){}
+}
+
+/* ── メッセージ取得 ── */
+function curMsgs(){
+  if(cur.type==='pub')return pubMsgs;
+  const k=pairKey(myId,cur.pid);
+  return dmMsgs.filter(m=>m.pair===k).sort((a,b)=>tsMs(a)-tsMs(b));
+}
+const roomKey=()=>cur.type==='pub'?'pub':pairKey(myId,cur.pid);
+const isMine=m=>(cur.type==='dm'||m.cid)?isOwn(m):(m.name===getChatName()||m.name===myDisplay);
+
+function convs(){
+  const map=new Map();
+  dmMsgs.forEach(m=>{
+    const pid=m.from===myId?m.to:m.from;
+    const o=map.get(pid)||{pid,last:null,unread:0};
+    const t=tsMs(m);
+    if(!o.last||t>o.last.t)o.last={t,m};
+    if(m.from!==myId&&t>(getRead(m.pair)||0))o.unread++;
+    map.set(pid,o);
+  });
+  return [...map.values()].sort((a,b)=>b.last.t-a.last.t);
+}
+
+/* ── 描画：サイドバー ── */
+function itemHtml(opts){
+  return '<div class="item'+(opts.active?' active':'')+'" data-type="'+opts.type+'"'+(opts.pid?' data-pid="'+esc(opts.pid)+'"':'')+'>'
+    +'<div class="av'+(opts.type==='pub'?' pub':'')+'">'+(opts.type==='pub'?'💬':esc((opts.name||'?').charAt(0).toUpperCase()))
+    +(opts.type==='dm'?'<span class="dot'+(opts.online?'':' off')+'"></span>':'')+'</div>'
+    +'<div class="imeta"><div class="irow"><div class="iname">'+esc(opts.name)+'</div><div class="itime">'+(opts.time||'')+'</div></div>'
+    +'<div class="iprev">'+esc(opts.prev||'')+'</div></div>'
+    +(opts.unread?'<div class="badge">'+(opts.unread>99?'99+':opts.unread)+'</div>':'')+'</div>';
+}
+function pubUnread(){
+  const r=getRead('pub');if(r===undefined)return 0;
+  return pubMsgs.filter(m=>!isMineName(m)&&tsMs(m)>r).length;
+}
+const isMineName=m=>m.name===getChatName()||m.name===myDisplay;
+
+function renderList(){
+  const lastPub=pubMsgs[pubMsgs.length-1];
+  const shown=!window.matchMedia('(max-width:700px)').matches||$('app').classList.contains('in-room');
+  let h='<div class="sec">全体</div>'+itemHtml({
+    type:'pub',active:cur.type==='pub',name:'全体チャット',
+    prev:lastPub?(lastPub.deleted?lastPub.text:lastPub.name+': '+lastPub.text):'peji と共通のチャット',
+    time:lastPub?hm(tsMs(lastPub)):'',unread:(shown&&cur.type==='pub')?0:pubUnread()
+  });
+  h+='<div class="sec">ダイレクトメッセージ（相手を選ぶ）</div>';
+  if(!myId){
+    h+='<div class="empty">DMを使うにはログインが必要です。</div>';
+  }else{
+    const cmap=new Map(convs().map(c=>[c.pid,c]));
+    const q=$('searchInput').value.trim().toLowerCase();
+    const list=[...users.values()].filter(u=>u.id!==myId&&u.name.toLowerCase().includes(q)).map(u=>({u,c:cmap.get(u.id)||null}));
+    list.sort((a,b)=>{
+      const ta=a.c?a.c.last.t:0,tb=b.c?b.c.last.t:0;
+      if(ta!==tb)return tb-ta;
+      const oa=isOnline(a.u.id)?1:0,ob=isOnline(b.u.id)?1:0;
+      if(oa!==ob)return ob-oa;
+      return (a.u.name||'').localeCompare(b.u.name||'');
+    });
+    h+=list.length?list.map(({u,c})=>itemHtml({
+      type:'dm',pid:u.id,name:u.name,online:isOnline(u.id),
+      prev:c?((c.last.m.from===myId&&!c.last.m.deleted?'あなた: ':'')+c.last.m.text):'タップしてDMを開始',
+      time:c?hm(c.last.t):'',
+      unread:(c&&!(shown&&cur.type==='dm'&&cur.pid===u.id))?c.unread:0,
+      active:cur.type==='dm'&&cur.pid===u.id
+    })).join(''):'<div class="empty">ユーザーがいません</div>';
+  }
+  $('roomList').innerHTML=h;
+}
+
+/* ── 描画：ヘッダー ── */
+function renderHead(){
+  const sub=$('roomSub');
+  if(cur.type==='pub'){
+    $('roomTitle').textContent='全体チャット';
+    sub.textContent='peji と共通 ・ '+onlineCount()+'人オンライン';sub.className='';
+  }else{
+    const on=isOnline(cur.pid);
+    $('roomTitle').textContent=nameOf(cur.pid,dmMsgs.find(m=>m.from===cur.pid||m.to===cur.pid));
+    sub.textContent=on?'オンライン':'オフライン';sub.className=on?'on':'';
+  }
+}
+
+/* ── 描画：メッセージ ── */
+let lastRoom='';
+function renderMsgs(force){
+  const box=$('msgs');
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  const key=cur.type+':'+(cur.pid||'');
+  const msgs=curMsgs();
+  if(!msgs.length){
+    box.innerHTML='<div class="nomsg">'+(cur.type==='pub'?'まだメッセージがありません':'まだメッセージがありません。<br>最初のメッセージを送ってみましょう。')+'</div>';
+  }else{
+    let h='',prevDay='',prevWho='';
+    msgs.forEach(m=>{
+      const t=tsMs(m),dk=dayKey(t);
+      if(dk!==prevDay){h+='<div class="ds">'+dayLabel(t)+'</div>';prevDay=dk;prevWho='';}
+      if(m.deleted){h+='<div class="ds">'+esc(cancelText(m))+'</div>';prevWho='';return;}
+      const mine=isMine(m);
+      const sender=mine?'__me':'u:'+(cur.type==='pub'?m.name:m.from);
+      const first=sender!==prevWho;
+      const who=cur.type==='pub'?m.name:nameOf(cur.pid,m);
+      let read='';
+      if(mine&&m.ts){
+        if(cur.type==='dm'){if((dmReads.get(m.pair)?.[cur.pid]||0)>=t)read='既読<br>';}
+        else{const n=[...pubReads].filter(([id,at])=>id!==readerId()&&at>=t).length;if(n)read='既読 '+n+'<br>';}
+      }
+      const src=m.reply?.id&&msgs.find(x=>x.id===m.reply.id);
+      const quote=m.reply?'<div class="quote"><b>'+esc(m.reply.name)+'</b><br>'+esc(src&&src.deleted?'取り消されたメッセージ':m.reply.text)+'</div>':'';
+      const body=/^data:image\//.test(m.image||'')?'<img alt="画像" src="'+esc(m.image)+'">':fmt(m.text);
+      const line='<div class="line"><div class="bub" data-id="'+esc(m.id)+'">'+quote+body+'</div><span class="t">'+read+hm(t)+'</span></div>';
+      h+='<div class="row '+(mine?'me':'other')+(first?' first':'')+'">'
+        +(mine?line:
+          '<div class="mav'+(first?'':' blank')+'">'+(first?esc(String(who||'?').charAt(0).toUpperCase()):'')+'</div>'
+          +'<div class="col">'+((first&&cur.type==='pub')?'<div class="who">'+esc(who)+'</div>':'')+line+'</div>')
+        +'</div>';
+      prevWho=sender;
+    });
+    box.innerHTML=h;
+  }
+  if(force||key!==lastRoom||near)box.scrollTop=box.scrollHeight;
+  lastRoom=key;
+  markRead();
+}
+
+function markRead(){
+  if(document.visibilityState!=='visible')return;
+  if(cur.type==='dm'&&!myId)return;
+  if(window.matchMedia('(max-width:700px)').matches&&!$('app').classList.contains('in-room'))return;
+  const msgs=curMsgs();if(!msgs.length)return;
+  const latest=Math.max.apply(null,msgs.map(tsMs));
+  if(setRead(roomKey(),latest))renderList();
+  if(cur.type==='dm')sendReceipt(msgs);
+  else sendPubReceipt(msgs);
+}
+
+/* ── 描画：入力欄 ── */
+function updateComposer(){
+  const inp=$('input'),btn=$('sendBtn'),note=$('note');
+  $('nameRow').style.display=cur.type==='pub'?'flex':'none';
+  let dis=false,msg='',ph='メッセージ...';
+  if(cur.type==='pub'){
+    if(chatClosed){dis=true;ph='【チャット閉鎖中】';}
+    else if(chatBanned.includes(getChatName())){dis=true;ph='【BANされています】';}
+  }else if(!myId){dis=true;msg='DMを使うにはログインが必要です（peji からこのページを開いてください）。';}
+  inp.disabled=dis;btn.disabled=dis;inp.placeholder=ph;note.textContent=msg;
+}
+
+function renderAll(force){renderList();renderHead();renderMsgs(force);updateComposer();}
+
+/* ── ルーム切替 ── */
+function openRoom(type,pid){
+  if(type==='dm'&&!myId){toast('DMを使うにはログインが必要です');return;}
+  cur={type,pid:pid||null};
+  setReply(null);$('emojiPanel').hidden=true;
+  $('app').classList.add('in-room');
+
+  renderAll(true);
+  if(window.matchMedia('(min-width:701px)').matches)$('input').focus();
+}
+$('roomList').addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(!it)return;
+  openRoom(it.dataset.type,it.dataset.pid);
+});
+$('backBtn').onclick=()=>{$('app').classList.remove('in-room');};
+
+document.addEventListener('visibilitychange',markRead);
+
+/* ── 送信 ── */
+async function send(){
+  const el=$('input'),text=el.value.trim();
+  if(!text||el.disabled)return;
+  if(ngWords.some(w=>w&&text.toLowerCase().includes(String(w).toLowerCase()))){
+    el.value='';autosize();toast('⚠ NGワードが含まれています');return;
+  }
+  if(cur.type==='pub'){
+    if(text.startsWith('/')){
+      const key=text.slice(1).toLowerCase().trim();
+      let list=commandsList;
+      try{const s=await getDoc(doc(db,'config','commands'));if(s.exists()){const d=s.data();list=d.list||d.commands||[];}}catch(e){}
+      const cmd=list.find(c=>c.key&&c.key.toLowerCase()===key);
+      el.value='';autosize();
+      if(!cmd){toast('⚠ /'+key+' は未登録です');return;}
+      try{await addDoc(collection(db,'chat_2'),{name:cmd.name||'BOT',text:cmd.message||cmd.text||'',ts:serverTimestamp()});}
+      catch(e){el.value=text;autosize();toast('⚠ 送信に失敗しました');}
+      return;
+    }
+    el.value='';autosize();
+    const reply=replyTo;setReply(null);
+    try{
+      await addDoc(collection(db,'chat_2'),{name:getChatName(),text,ts:serverTimestamp(),cid:clientId,...(myId&&{uid:myId}),...(reply&&{reply})});
+      const low=text.toLowerCase();
+      const hit=keywords.find(k=>k.key&&low.includes(k.key.toLowerCase()));
+      if(hit)await addDoc(collection(db,'chat_2'),{name:hit.name||'BOT',text:hit.reply,ts:serverTimestamp()}).catch(e=>console.error('bot',e));
+    }
+    catch(e){el.value=text;autosize();toast('⚠ 送信に失敗しました');}
+  }else{
+    const pid=cur.pid;
+    el.value='';autosize();
+    try{
+      await addDoc(collection(db,'dm_2'),{
+        pair:pairKey(myId,pid),members:[myId,pid],
+        from:myId,fromName:myDisplay,to:pid,toName:nameOf(pid),
+        text,ts:serverTimestamp(),...(replyTo&&{reply:replyTo})
+      });
+      setReply(null);
+    }catch(e){el.value=text;autosize();toast('⚠ 送信に失敗しました');console.error(e);}
+  }
+}
+function autosize(){const i=$('input');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,120)+'px';}
+$('input').addEventListener('input',autosize);
+$('input').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send();}
+});
+$('sendBtn').onclick=send;
+
+/* ── 追加機能 ── */
+function sendReceipt(msgs){
+  const got=msgs.filter(m=>m.from!==myId&&m.ts);
+  if(!got.length)return;
+  const k=roomKey(),latest=Math.max(...got.map(tsMs));
+  if(sentRead[k]>=latest)return;
+  sentRead[k]=latest;
+  setDoc(doc(db,'dmread_2',k),{members:[myId,cur.pid],at:{[myId]:latest}},{merge:true})
+    .catch(e=>{delete sentRead[k];console.error('dmread_2',e);});
+}
+function sendPubReceipt(msgs){
+  if(!meReady)return;
+  const latest=Math.max(...msgs.filter(m=>m.ts).map(tsMs));
+  if(!(latest>(sentRead.pub||0)))return;
+  sentRead.pub=latest;
+  setDoc(doc(db,'pubread_2',readerId()),{at:latest})
+    .catch(e=>{delete sentRead.pub;console.error('pubread_2',e);});
+}
+function setReply(m){
+  replyTo=m?{id:m.id,name:(cur.type==='pub'?m.name:m.fromName)||'不明',text:String(m.text).slice(0,60)}:null;
+  $('replyText').textContent=replyTo?('↩ '+replyTo.name+': '+replyTo.text):'';
+  $('replyBar').hidden=!replyTo;
+}
+$('replyClose').onclick=()=>setReply(null);
+
+$('msgs').addEventListener('click',e=>{
+  const b=e.target.closest('.bub');
+  if(!b||e.target.closest('a')||String(getSelection()))return;
+  menuMsg=curMsgs().find(m=>m.id===b.dataset.id);
+  if(!menuMsg)return;
+  $('delBtn').hidden=!canDel(menuMsg);
+  $('zoomBtn').hidden=!menuMsg.image;
+  $('adelBtn').hidden=!(isAdmin&&cur.type==='pub');
+  $('menu').hidden=false;
+});
+$('menu').addEventListener('click',async e=>{
+  const act=e.target.dataset.act,m=menuMsg;
+  $('menu').hidden=true;
+  if(!m)return;
+  if(act==='reply'){setReply(m);$('input').focus();}
+  if(act==='copy'){try{await navigator.clipboard.writeText(m.text);toast('コピーしました');}catch(err){toast('⚠ コピーできません');}}
+  if(act==='del'&&confirm('送信を取り消しますか？')){
+    if(!canDel(m)){toast('⚠ 2時間を過ぎたため取り消せません');return;}
+    try{await updateDoc(doc(db,cur.type==='pub'?'chat_2':'dm_2',m.id),{deleted:true,text:cancelText(m),reply:deleteField(),image:deleteField()});}
+    catch(err){console.error(err);toast('⚠ 取り消せませんでした');}
+  }
+});
+
+['😀','😂','🥰','😭','😡','😮','👍','🙏','👏','🎉','❤️','🔥'].forEach(x=>{
+  const b=document.createElement('button');b.type='button';b.textContent=x;
+  b.onclick=()=>{const i=$('input');if(i.disabled||i.value.length+x.length>200)return;i.value+=x;autosize();};
+  $('emojiPanel').appendChild(b);
+});
+$('emojiBtn').onclick=()=>{$('emojiPanel').hidden=!$('emojiPanel').hidden;};
+$('searchInput').addEventListener('input',renderList);
+
+/* ── 画像送信 ── */
+function shrinkImage(file){
+  return new Promise((ok,ng)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const c=document.createElement('canvas');
+      let max=800,out;
+      do{
+        const r=Math.min(1,max/Math.max(img.width,img.height));
+        c.width=Math.max(1,Math.round(img.width*r));
+        c.height=Math.max(1,Math.round(img.height*r));
+        const x=c.getContext('2d');
+        x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+        x.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',0.7);
+        max*=0.75;
+      }while(out.length>200000&&max>200);
+      ok(out);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);ng(new Error('image'));};
+    img.src=url;
+  });
+}
+async function sendImage(file){
+  if(!file||!file.type.startsWith('image/')||$('input').disabled)return;
+  if(!isAdmin){toast('⚠ 写真を送れるのはグループ5だけです');return;}
+  const room={...cur};
+  if(!confirm('この画像を送信しますか？'))return;
+  try{
+    const data={image:await shrinkImage(file),text:'📷 画像',ts:serverTimestamp()};
+    if(room.type==='pub'){
+      await addDoc(collection(db,'chat_2'),{...data,name:getChatName(),cid:clientId,...(myId&&{uid:myId})});
+    }else{
+      await addDoc(collection(db,'dm_2'),{...data,pair:pairKey(myId,room.pid),members:[myId,room.pid],from:myId,fromName:myDisplay,to:room.pid,toName:nameOf(room.pid)});
+    }
+  }catch(e){console.error(e);toast('⚠ 画像を送信できません');}
+}
+$('imgBtn').onclick=()=>{if(!$('input').disabled)$('imgFile').click();};
+$('imgFile').onchange=()=>{sendImage($('imgFile').files[0]);$('imgFile').value='';};
+$('input').addEventListener('paste',e=>{
+  const item=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));
+  if(item){e.preventDefault();sendImage(item.getAsFile());}
+});
+$('msgs').addEventListener('load',e=>{
+  const box=$('msgs');
+  if(box.scrollHeight-box.scrollTop-box.clientHeight<e.target.offsetHeight+80)box.scrollTop=box.scrollHeight;
+},true);
+$('lightbox').onclick=()=>{$('lightbox').hidden=true;};
+
+/* ── チャット管理（グループ5のみ） ── */
+let isAdmin=false,adminStarted=false;
+const adm={closed:false,banned:[],ng:[],kw:[]};
+function watchAdmin(){
+  if(!myId)return;
+  onSnapshot(doc(db,'users',myId),s=>{
+    isAdmin=String(s.data()?.group||'')==='5';
+    $('adminBtn').hidden=!isAdmin;
+    $('imgBtn').hidden=!isAdmin;
+    if(!isAdmin){$('admin').hidden=true;return;}
+    if(adminStarted)return;
+    adminStarted=true;
+    const sub=(id,fn)=>onSnapshot(doc(db,'config',id),c=>{fn(c.data()||{});renderAdmin();},e=>console.error(id,e));
+    sub('chatSettings_2',d=>{adm.closed=!!d.closed;adm.banned=d.banned||[];});
+    sub('ngWords',d=>{adm.ng=d.words||[];});
+    sub('keywords_2',d=>{adm.kw=d.list||[];});
+  });
+}
+function renderAdmin(){
+  const tags=(id,list,type)=>{
+    $(id).innerHTML=list.map((v,i)=>'<button type="button" data-type="'+type+'" data-i="'+i+'">'+esc(v)+' ×</button>').join('');
+  };
+  $('caClosed').checked=adm.closed;
+  tags('caBan',adm.banned,'ban');
+  tags('caNg',adm.ng,'ng');
+  tags('caKw',adm.kw.map(k=>k.key+' → '+k.reply),'kw');
+}
+async function adminRun(fn){
+  if(!isAdmin)return false;
+  try{await fn();return true;}
+  catch(e){console.error(e);toast('⚠ 保存・削除に失敗しました');return false;}
+}
+const saveConfig=(id,data)=>setDoc(doc(db,'config',id),data,{merge:true});
+$('adminBtn').onclick=()=>{$('admin').hidden=!$('admin').hidden;};
+$('caClosed').onchange=e=>adminRun(()=>saveConfig('chatSettings_2',{closed:e.target.checked}));
+$('admin').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const{add,type,i}=b.dataset;
+  const val=id=>$(id).value.trim();
+  if(add==='ban'&&val('caBanIn')){
+    if(await adminRun(()=>saveConfig('chatSettings_2',{banned:arrayUnion(val('caBanIn'))})))$('caBanIn').value='';
+  }
+  if(add==='ng'&&val('caNgIn')){
+    if(await adminRun(()=>saveConfig('ngWords',{words:arrayUnion(val('caNgIn'))})))$('caNgIn').value='';
+  }
+  if(add==='kw'&&val('caKey')&&val('caReply')){
+    const key=val('caKey');
+    const list=adm.kw.filter(k=>k.key.toLowerCase()!==key.toLowerCase()).concat({key,reply:val('caReply'),name:val('caName')});
+    if(await adminRun(()=>saveConfig('keywords_2',{list}))){$('caKey').value='';$('caReply').value='';}
+  }
+  if(type==='ban')adminRun(()=>saveConfig('chatSettings_2',{banned:arrayRemove(adm.banned[i])}));
+  if(type==='ng')adminRun(()=>saveConfig('ngWords',{words:arrayRemove(adm.ng[i])}));
+  if(type==='kw')adminRun(()=>saveConfig('keywords_2',{list:adm.kw.filter((_,n)=>n!=i)}));
+  if(b.id==='caDelAll'&&confirm('全体チャットの全メッセージを削除します。元に戻せません。')){
+    adminRun(async()=>{
+      const snap=await getDocs(collection(db,'chat_2'));
+      for(let n=0;n<snap.docs.length;n+=400){
+        const batch=writeBatch(db);
+        snap.docs.slice(n,n+400).forEach(d=>batch.delete(d.ref));
+        await batch.commit();
+      }
+    });
+  }
+});
+$('menu').addEventListener('click',e=>{
+  const act=e.target.dataset.act,m=menuMsg;
+  if(!m)return;
+  if(act==='zoom'){$('lightImg').src=m.image;$('lightbox').hidden=false;}
+  if(act==='adel'&&confirm('このメッセージを完全に削除しますか？'))adminRun(()=>deleteDoc(doc(db,'chat_2',m.id)));
+});
+
+/* ── Firestore 購読 ── */
+onSnapshot(collection(db,'pubread_2'),snap=>{
+  pubReads=new Map(snap.docs.map(d=>[d.id,d.data().at||0]));
+  if(cur.type==='pub')renderMsgs();
+},err=>console.error('pubread_2',err));
+onSnapshot(query(collection(db,'chat_2'),orderBy('ts','desc'),limit(100)),snap=>{
+  const arr=[];snap.forEach(d=>arr.push({id:d.id,...d.data()}));
+  pubMsgs=arr.reverse();
+  if(getRead('pub')===undefined&&pubMsgs.length)setRead('pub',Math.max.apply(null,pubMsgs.map(tsMs)));
+  renderList();
+  if(cur.type==='pub'){renderHead();renderMsgs();}
+},err=>console.error('chat_2',err));
+
+onSnapshot(collection(db,'users'),snap=>{
+  users=new Map();
+  snap.docs.forEach(d=>{const u=d.data();if(/^\d+$/.test(d.id)||u.status==='ng'||u.status==='wait')return;users.set(d.id,{id:d.id,name:u.name||''});});
+  renderList();renderHead();
+},err=>console.error('users',err));
+
+onSnapshot(collection(db,'presence_2'),snap=>{
+  presenceDocs=snap.docs.map(d=>d.data());
+  renderList();renderHead();
+},err=>console.error('presence_2',err));
+setInterval(()=>{renderList();renderHead();},15000);
+
+onSnapshot(doc(db,'config','ngWords'),s=>{ngWords=s.exists()?(s.data().words||[]):[];});
+onSnapshot(doc(db,'config','keywords_2'),s=>{keywords=s.exists()?(s.data().list||[]):[];},e=>{console.error('keywords_2',e);toast('⚠ キーワードを読み込めません');});
+onSnapshot(doc(db,'config','commands'),s=>{if(s.exists()){const d=s.data();commandsList=d.list||d.commands||[];}else commandsList=[];});
+onSnapshot(doc(db,'config','chatSettings_2'),s=>{
+  if(!s.exists())return;
+  const d=s.data();chatClosed=!!d.closed;chatBanned=d.banned||[];updateComposer();
+});
+
+function startDm(){
+  if(!myId)return;
+  onSnapshot(query(collection(db,'dmread_2'),where('members','array-contains',myId)),snap=>{
+    dmReads=new Map(snap.docs.map(d=>[d.id,d.data().at||{}]));
+    if(cur.type==='dm')renderMsgs();
+  },err=>console.error('dmread_2',err));
+  onSnapshot(query(collection(db,'dm_2'),where('members','array-contains',myId)),snap=>{
+    const arr=[];snap.forEach(d=>arr.push({id:d.id,...d.data()}));
+    dmMsgs=arr;
+    renderList();
+    if(cur.type==='dm'){renderHead();renderMsgs();}
+  },err=>{console.error('dm_2',err);toast('⚠ DMを読み込めません（Firestoreのルールを確認してください）',4000);});
+}
+
+/* ── 起動 ── */
+(async()=>{
+  $('me').textContent=loginName?('ログイン中: '+loginName):'未ログイン';
+  renderAll(true);
+  await findMe();
+  meReady=true;
+  watchAdmin();
+  if(myId){
+    $('me').textContent='ログイン中: '+myDisplay;
+    if(!lsGet('chatName'))$('nameInput').value=myDisplay;
+    startDm();
+  }else{
+
+  }
+  renderAll(true);
+})();
+</script>
+</body>
+</html>

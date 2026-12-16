@@ -187,7 +187,7 @@ $('authForm').onsubmit=async e=>{e.preventDefault();$('authErr').textContent='';
   catch(er){$('authErr').textContent='ログインできません（'+er.code+'）'}};
 $('logoutBtn').onclick=async()=>{await signOut(auth);location.reload()};
 onAuthStateChanged(auth,async u=>{if(!u||started)return;
-  try{if(!(await getDoc(doc(db,'admins',u.uid))).exists()){await signOut(auth);$('authErr').textContent='管理者権限がありません';return}}
+  try{if((await getDoc(doc(db,'admins',u.uid))).data()?.role!=='owner'){await signOut(auth);$('authErr').textContent='管理者権限がありません';return}}
   catch(er){$('authErr').textContent='権限を確認できません：'+er.code;return}
   $('authGate').remove();run()});
 </script></body></html>

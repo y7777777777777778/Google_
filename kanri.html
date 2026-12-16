@@ -1,0 +1,1921 @@
+<!-- kanri.html　セキュリティ強化済み（26/12/16) -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!--GAS_SHIM-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アクセス管理 - 管理画面 [グループ2]</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:         #0f1117;
+    --surface:    #1a1d27;
+    --surface2:   #22263a;
+    --border:     #2e3354;
+    --text:       #e8eaf6;
+    --text-muted: #8b92b8;
+    --ok:         #00e676;
+    --wait:       #ffb300;
+    --ng:         #ff5252;
+    --accent:     #5c6bc0;
+    --accent2:    #7986cb;
+    --star:       #ffd700;
+    --pw:         #ce93d8;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Courier New', 'Consolas', monospace; min-height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.08em; color: var(--text); }
+  header span.subtitle { font-size: 12px; color: var(--text-muted); letter-spacing: 0.04em; }
+  /* リアルタイムクロック */
+  #liveClock { font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+  .stats-bar { display: flex; gap: 20px; padding: 20px 32px; flex-wrap: wrap; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 24px; display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+  .stat-card .stat-num { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .stat-card .stat-label { font-size: 11px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+  .stat-card.total  .stat-num { color: var(--accent2); }
+  .stat-card.ok     .stat-num { color: var(--ok); }
+  .stat-card.wait   .stat-num { color: var(--wait); }
+  .stat-card.ng     .stat-num { color: var(--ng); }
+  .stat-card.online .stat-num { color: #00e5ff; }
+  .toolbar { padding: 0 32px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .search-wrap { position: relative; }
+  .search-wrap input { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 9px 14px 9px 36px; font-size: 13px; font-family: inherit; width: 260px; outline: none; transition: border 0.15s; }
+  .search-wrap input:focus { border-color: var(--accent2); }
+  .search-wrap::before { content: "🔍"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; pointer-events: none; }
+  .refresh-btn { display: flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit; transition: border 0.15s, color 0.15s; }
+  .refresh-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .table-wrap { margin: 0 32px 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface2); border-bottom: 1px solid var(--border); }
+  thead th { padding: 12px 14px; text-align: left; font-size: 10px; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.12s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 12px 14px; vertical-align: middle; }
+  .user-name { display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .user-name-text { font-weight: 500; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+  .badge-ok   { background: rgba(0,230,118,0.12); color: var(--ok); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-ok::before { background: var(--ok); }
+  .badge-wait { background: rgba(255,179,0,0.12); color: var(--wait); border: 1px solid rgba(255,179,0,0.3); }
+  .badge-wait::before { background: var(--wait); animation: blink 1.4s infinite; }
+  .badge-ng   { background: rgba(255,82,82,0.12); color: var(--ng); border: 1px solid rgba(255,82,82,0.3); }
+  .badge-ng::before { background: var(--ng); }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* ━━━ オンライン表示 ━━━ */
+  .presence-online {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--ok); font-weight: 600;
+  }
+  .presence-recent {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--wait);
+  }
+  .presence-today {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #7986cb;
+  }
+  .presence-offline {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text-muted);
+  }
+  /* パルスドット（オンライン用） */
+  .dot-online {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok); flex-shrink: 0;
+    animation: pulseOnline 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseOnline {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,230,118,0.7); }
+    50%       { opacity: 0.85; box-shadow: 0 0 0 5px rgba(0,230,118,0); }
+  }
+  /* 点滅ドット（最近） */
+  .dot-recent {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--wait); flex-shrink: 0;
+    animation: blink 1.4s infinite;
+  }
+  .dot-today {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: #7986cb; flex-shrink: 0; opacity: 0.7;
+  }
+  .dot-offline {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-muted); flex-shrink: 0; opacity: 0.4;
+  }
+
+  .action-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .btn { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; border: 1px solid transparent; transition: all 0.15s; letter-spacing: 0.03em; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-ok   { background: rgba(0,230,118,0.12); border-color: rgba(0,230,118,0.35); color: var(--ok); }
+  .btn-ok:hover:not(:disabled)   { background: rgba(0,230,118,0.25); border-color: var(--ok); }
+  .btn-ng   { background: rgba(255,179,0,0.10); border-color: rgba(255,179,0,0.35); color: var(--wait); }
+  .btn-ng:hover:not(:disabled)   { background: rgba(255,179,0,0.22); border-color: var(--wait); }
+  .btn-del  { background: rgba(255,82,82,0.10); border-color: rgba(255,82,82,0.3); color: var(--ng); width: 30px; height: 30px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; border-radius: 6px; }
+  .btn-del:hover:not(:disabled) { background: rgba(255,82,82,0.22); border-color: var(--ng); }
+  .btn-star { background: rgba(255,215,0,0.08); border-color: rgba(255,215,0,0.3); color: var(--star); padding: 5px 10px; }
+  .btn-star:hover:not(:disabled) { background: rgba(255,215,0,0.22); border-color: var(--star); }
+  .btn-star.active { background: rgba(255,215,0,0.2); border-color: var(--star); color: var(--star); text-shadow: 0 0 8px rgba(255,215,0,0.6); }
+  .btn-relogin { background: rgba(255,120,0,0.10); border-color: rgba(255,120,0,0.35); color: #ff8c42; }
+  .btn-relogin:hover:not(:disabled) { background: rgba(255,120,0,0.22); border-color: #ff8c42; }
+  .btn-relogin.active { background: rgba(255,120,0,0.22); border-color: #ff8c42; color: #fff; animation: reloginPulse 1.6s ease infinite; }
+  @keyframes reloginPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,120,0,0.5);} 50%{box-shadow:0 0 0 4px rgba(255,120,0,0);} }
+  .btn-pwreq { background: rgba(206,147,216,0.10); border-color: rgba(206,147,216,0.35); color: var(--pw); }
+  .btn-pwreq:hover:not(:disabled) { background: rgba(206,147,216,0.22); border-color: var(--pw); }
+  .btn-pwreq.active { background: rgba(206,147,216,0.22); border-color: var(--pw); color: #fff; animation: pwreqPulse 1.6s ease infinite; }
+  @keyframes pwreqPulse { 0%,100%{box-shadow:0 0 0 0 rgba(206,147,216,0.5);} 50%{box-shadow:0 0 0 4px rgba(206,147,216,0);} }
+  .loading-row td, .empty-row td { text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 13px; }
+  .spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--accent2); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 12px 24px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.25s, transform 0.25s; z-index: 100; pointer-events: none; white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #confirmOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; }
+  #confirmOverlay.active { display: flex; }
+  #confirmBox { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px 28px; width: 340px; text-align: center; animation: modalIn 0.18s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+  #confirmBox h3 { font-size: 16px; margin-bottom: 10px; color: var(--ng); }
+  #confirmBox p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+  #confirmBox .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+  #confirmBox .btn-confirm-cancel { padding: 10px 20px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; cursor: pointer; font-family: inherit; }
+  #confirmBox .btn-confirm-ok { padding: 10px 20px; border-radius: 6px; background: rgba(255,82,82,0.18); border: 1px solid var(--ng); color: var(--ng); font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 700; }
+  .public-mode-bar { margin: 0 32px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; transition: border 0.2s, background 0.2s; }
+  .public-mode-bar.active { border-color: var(--ok); background: rgba(0,230,118,0.05); }
+  .public-mode-left { display: flex; align-items: center; gap: 14px; }
+  .public-mode-icon { font-size: 24px; }
+  .public-mode-title { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+  .public-mode-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .toggle-switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; cursor: pointer; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 28px; transition: 0.25s; }
+  .toggle-slider::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: var(--text-muted); border-radius: 50%; transition: 0.25s; }
+  .toggle-switch input:checked + .toggle-slider { background: rgba(0,230,118,0.2); border-color: var(--ok); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(24px); background: var(--ok); }
+  .ban-panel { margin: 0 32px 0; background: rgba(255,68,102,0.05); border: 1px solid rgba(255,68,102,0.25); border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .ban-panel.all-banned { background: rgba(255,68,102,0.12); border-color: rgba(255,68,102,0.5); }
+  .ban-panel-left { display: flex; align-items: center; gap: 12px; }
+  .ban-panel-icon { font-size: 22px; }
+  .ban-panel-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .ban-panel-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .ban-panel-actions { display: flex; gap: 8px; align-items: center; }
+  .ban-all-btn { padding: 8px 18px; border-radius: 6px; border: 1px solid rgba(255,68,102,0.4); background: rgba(255,68,102,0.08); color: #ff4466; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all .15s; }
+  .ban-all-btn:hover { background: rgba(255,68,102,0.2); border-color: #ff4466; }
+  .ban-all-btn.active { background: rgba(255,68,102,0.25); border-color: #ff4466; color: #fff; }
+  .ban-list-wrap { margin: 8px 32px 0; background: var(--surface); border: 1px solid rgba(255,68,102,0.2); border-top: none; border-radius: 0 0 10px 10px; padding: 12px 16px; }
+  .ban-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 24px; }
+  .ban-tag { display: flex; align-items: center; gap: 6px; background: rgba(255,68,102,0.1); border: 1px solid rgba(255,68,102,0.3); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #ff6680; }
+  .ban-tag button { background: none; border: none; cursor: pointer; color: rgba(255,68,102,0.6); font-size: 14px; line-height: 1; padding: 0; transition: color .12s; }
+  .ban-tag button:hover { color: #ff4466; }
+  .ban-add-row { display: flex; gap: 8px; }
+  .ban-add-row input { flex: 1; padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(255,68,102,0.3); background: rgba(255,68,102,0.05); color: var(--text); font-size: 13px; outline: none; font-family: inherit; transition: border .15s; }
+  .ban-add-row input:focus { border-color: #ff4466; }
+  .ban-add-row input::placeholder { color: var(--text-muted); opacity: .6; }
+  .ban-add-btn { padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(255,68,102,0.4); background: rgba(255,68,102,0.1); color: #ff4466; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all .15s; }
+  .ban-add-btn:hover { background: rgba(255,68,102,0.2); }
+
+  /* ━━━ インポートパネル ━━━ */
+  .import-panel { margin: 0 32px 0; background: rgba(92,107,192,0.06); border: 1px solid rgba(92,107,192,0.35); border-radius: 10px; overflow: hidden; }
+  .import-panel-header { padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; user-select: none; }
+  .import-panel-header:hover { background: rgba(92,107,192,0.08); }
+  .import-panel-left { display: flex; align-items: center; gap: 12px; }
+  .import-panel-icon { font-size: 22px; }
+  .import-panel-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .import-panel-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .import-panel-body { padding: 16px 20px; border-top: 1px solid rgba(92,107,192,0.2); display: none; }
+  .import-panel-body.open { display: block; }
+  .import-drop-zone { border: 2px dashed rgba(92,107,192,0.4); border-radius: 8px; padding: 24px; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; margin-bottom: 14px; }
+  .import-drop-zone:hover, .import-drop-zone.drag-over { border-color: var(--accent2); background: rgba(92,107,192,0.08); }
+  .import-drop-zone p { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+  .import-preview { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 12px; margin-bottom: 12px; max-height: 240px; overflow-y: auto; display: none; }
+  .import-preview table { width: 100%; border-collapse: collapse; }
+  .import-preview th { font-size: 10px; letter-spacing: .08em; color: var(--text-muted); text-transform: uppercase; padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  .import-preview td { padding: 6px 8px; border-bottom: 1px solid rgba(46,51,84,0.5); }
+  .import-preview tr:last-child td { border-bottom: none; }
+  .import-progress { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 12px; overflow: hidden; display: none; }
+  .import-progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 2px; width: 0%; transition: width 0.3s; }
+
+  #reloginOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:300; justify-content:center; align-items:center; }
+  #reloginOverlay.active { display:flex; }
+  #reloginBox { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px 24px; width:min(380px,calc(100vw - 32px)); box-shadow:0 24px 60px rgba(0,0,0,.7); animation:modalIn .18s ease; }
+  #reloginBox h3 { font-size:16px; font-weight:700; color:#ff8c42; margin-bottom:6px; }
+  #reloginBox p { font-size:12px; color:var(--text-muted); margin-bottom:20px; line-height:1.6; }
+  #reloginBox .rl-btns { display:flex; gap:10px; justify-content:flex-end; }
+  .btn-rl-cancel { padding:9px 18px; border-radius:6px; background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); font-size:13px; cursor:pointer; font-family:inherit; }
+  .btn-rl-ok { padding:9px 20px; border-radius:6px; border:none; background:rgba(255,120,0,0.18); border:1px solid #ff8c42; color:#ff8c42; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .12s; }
+  .btn-rl-ok:hover { background:rgba(255,120,0,0.3); }
+  #pwreqOverlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:300; justify-content:center; align-items:center; }
+  #pwreqOverlay.active { display:flex; }
+  #pwreqBox { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:28px 24px; width:min(380px,calc(100vw - 32px)); box-shadow:0 24px 60px rgba(0,0,0,.7); animation:modalIn .18s ease; }
+  #pwreqBox h3 { font-size:16px; font-weight:700; color:var(--pw); margin-bottom:6px; }
+  #pwreqBox p { font-size:12px; color:var(--text-muted); margin-bottom:20px; line-height:1.6; }
+  #pwreqBox .pw-btns { display:flex; gap:10px; justify-content:flex-end; }
+  .btn-pw-cancel { padding:9px 18px; border-radius:6px; background:var(--surface2); border:1px solid var(--border); color:var(--text-muted); font-size:13px; cursor:pointer; font-family:inherit; }
+  .btn-pw-ok { padding:9px 20px; border-radius:6px; background:rgba(206,147,216,0.18); border:1px solid var(--pw); color:var(--pw); font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .12s; }
+  .btn-pw-ok:hover { background:rgba(206,147,216,0.3); }
+
+  /* ━━━ お知らせ発信パネル ━━━ */
+  .annp-panel{margin:16px 32px 0;background:rgba(255,159,10,.05);border:1px solid rgba(255,159,10,.35);border-radius:10px;overflow:hidden;}
+  .annp-head{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;user-select:none;}
+  .annp-head:hover{background:rgba(255,159,10,.07);}
+  .annp-left{display:flex;align-items:center;gap:12px;}
+  .annp-title{font-size:14px;font-weight:700;color:var(--text);}
+  .annp-desc{font-size:12px;color:var(--text-muted);margin-top:2px;}
+  .annp-body{display:none;padding:16px 20px;border-top:1px solid rgba(255,159,10,.2);}
+  .annp-body.open{display:block;}
+  .annp-form{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+  .annp-form label{font-size:11px;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:4px;}
+  .annp-form input[type=text],.annp-form input[type=date],.annp-form textarea{width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border .15s;}
+  .annp-form input:focus,.annp-form textarea:focus{border-color:#ff9f0a;}
+  .annp-form textarea{min-height:100px;resize:vertical;line-height:1.6;}
+  .annp-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+  .annp-row>div{flex:1;min-width:150px;}
+  .annp-btn{padding:9px 20px;border-radius:7px;border:1px solid rgba(255,159,10,.5);background:rgba(255,159,10,.15);color:#ff9f0a;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s;}
+  .annp-btn:hover:not(:disabled){background:rgba(255,159,10,.3);}
+  .annp-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .annp-btn.sub{border-color:var(--border);background:var(--surface2);color:var(--text-muted);font-weight:500;}
+  .annp-list{display:flex;flex-direction:column;gap:8px;}
+  .annp-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;}
+  .annp-item.important{border-color:rgba(255,159,10,.45);}
+  .annp-item-main{flex:1;min-width:0;}
+  .annp-item-title{font-size:13px;font-weight:700;color:var(--text);word-break:break-word;}
+  .annp-item-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
+  .annp-item-body{font-size:12px;color:var(--text-muted);margin-top:6px;white-space:pre-wrap;word-break:break-word;max-height:4.8em;overflow:hidden;}
+  .annp-item-btns{display:flex;gap:6px;flex-shrink:0;}
+
+  @media (max-width: 600px) {
+    .table-wrap { margin: 0 16px 24px; }
+    .stats-bar, .toolbar { padding: 16px; }
+    header { padding: 0 16px; }
+    .search-wrap input { width: 100%; }
+    .annp-panel { margin: 16px 16px 0; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authGate" style="position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;">
+  <form id="authForm" style="display:flex;flex-direction:column;gap:10px;width:min(320px,calc(100vw - 32px));">
+    <h2 style="font-size:16px;">管理者ログイン</h2>
+    <input id="authUser" type="text" placeholder="ユーザー名" autocomplete="username" autocapitalize="none" required style="padding:10px;">
+    <input id="authPass" type="password" placeholder="パスワード" autocomplete="current-password" required style="padding:10px;">
+    <button style="padding:10px;">ログイン</button>
+    <div id="authErr" style="color:var(--ng);font-size:12px;"></div>
+  </form>
+</div>
+
+<header>
+  <div class="header-left">
+    <div class="header-icon">🔐</div>
+    <div>
+      <h1>ACCESS CONTROL PANEL</h1>
+      <span class="subtitle">ユーザーアクセス管理システム｜グループ2管理</span>
+    </div>
+  </div>
+  <span id="liveClock"></span>
+  <button class="refresh-btn" id="logoutBtn">ログアウト</button>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-card total"><span class="stat-num" id="countTotal">-</span><span class="stat-label">Total</span></div>
+  <div class="stat-card ok">   <span class="stat-num" id="countOk">-</span>   <span class="stat-label">許可</span></div>
+  <div class="stat-card wait"> <span class="stat-num" id="countWait">-</span> <span class="stat-label">待機中</span></div>
+  <div class="stat-card ng">   <span class="stat-num" id="countNg">-</span>   <span class="stat-label">拒否</span></div>
+  <div class="stat-card online"><span class="stat-num" id="countOnline">-</span><span class="stat-label">🟢 オンライン</span></div>
+</div>
+
+<!-- JSONインポートパネル（最初から開いた状態） -->
+<div class="import-panel">
+  <div class="import-panel-header" onclick="toggleImportPanel()">
+    <div class="import-panel-left">
+      <span class="import-panel-icon">📥</span>
+      <div>
+        <div class="import-panel-title">kanri.json から一括登録</div>
+        <div class="import-panel-desc">JSONファイルを読み込んでFirestoreに自動登録します</div>
+      </div>
+    </div>
+    <span id="importPanelArrow" style="font-size:16px;color:var(--text-muted);transition:transform .2s;transform:rotate(180deg);">▼</span>
+  </div>
+  <div class="import-panel-body open" id="importPanelBody">
+    <div class="import-drop-zone" id="importDropZone" onclick="document.getElementById('importFileInput').click()">
+      <div style="font-size:32px;">📄</div>
+      <p>クリックまたはドラッグ＆ドロップで <strong style="color:var(--accent2);">kanri.json</strong> を選択</p>
+      <p style="font-size:11px;margin-top:4px;color:rgba(139,146,184,0.5);">JSON配列形式に対応</p>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;">
+    </div>
+    <div class="import-progress" id="importProgress"><div class="import-progress-bar" id="importProgressBar"></div></div>
+    <div class="import-preview" id="importPreview">
+      <table>
+        <thead><tr><th>表示名</th><th>本名</th><th>グループ</th><th>ユーザー名</th><th>PW</th><th>役職</th><th>登録後の状態</th></tr></thead>
+        <tbody id="importPreviewBody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button id="importStartBtn" onclick="startImport()" disabled style="padding:9px 22px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;opacity:0.4;transition:opacity .15s;">🚀 Firestoreに登録</button>
+      <button onclick="clearImport()" style="padding:9px 16px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);font-size:13px;cursor:pointer;font-family:inherit;">クリア</button>
+      <div style="flex:1;"></div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+        <input type="checkbox" id="importSkipExisting" checked style="accent-color:var(--accent2);">既存ユーザー（username重複）はスキップ
+      </label>
+    </div>
+    <div id="importStatus" style="font-size:12px;color:var(--text-muted);margin-top:10px;min-height:18px;"></div>
+    <details style="margin-top:16px;">
+      <summary style="font-size:12px;color:var(--text-muted);cursor:pointer;user-select:none;">📋 kanri.json フォーマット例を見る</summary>
+      <pre style="margin-top:10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:14px;font-size:11px;color:var(--accent2);overflow-x:auto;line-height:1.7;">[
+  { "name":"たろう", "realName":"山田太郎", "group":"2", "username":"taro",   "password":"pass1234", "role":"admin"    },
+  { "name":"はなこ", "realName":"鈴木花子", "group":"2", "username":"hanako", "password":"hana5678", "role":"subadmin" },
+  { "name":"けんじ", "realName":"田中健二", "group":"2", "username":"kenji",  "password":"kenji000", "role":"user"     }
+]
+role: admin / subadmin / user　　password はハッシュ化して保存されます</pre>
+    </details>
+  </div>
+</div>
+
+<div class="public-mode-bar" id="publicModeBar" style="margin-top:16px;">
+  <div class="public-mode-left">
+    <span class="public-mode-icon">🌐</span>
+    <div>
+      <div class="public-mode-title">一般公開モード</div>
+      <div class="public-mode-desc" id="publicModeDesc">OFF：申請者は管理者の許可が必要です</div>
+    </div>
+  </div>
+  <label class="toggle-switch">
+    <input type="checkbox" id="publicModeToggle">
+    <span class="toggle-slider"></span>
+  </label>
+</div>
+
+<div class="ban-panel" id="banPanel" style="margin-top:16px;">
+  <div class="ban-panel-left">
+    <span class="ban-panel-icon">🚫</span>
+    <div>
+      <div class="ban-panel-title">アク禁管理</div>
+      <div class="ban-panel-desc" id="banPanelDesc">アク禁リスト: 読み込み中...</div>
+    </div>
+  </div>
+  <div class="ban-panel-actions">
+    <button class="ban-all-btn" id="banAllBtn" onclick="toggleAllBan()">全員アク禁</button>
+  </div>
+</div>
+<div class="ban-list-wrap" id="banListWrap">
+  <div class="ban-tags" id="banTags"></div>
+  <div class="ban-add-row">
+    <input type="text" id="banNameInput" placeholder="アク禁するユーザー名...">
+    <button class="ban-add-btn" onclick="addBanName()">+ アク禁</button>
+  </div>
+</div>
+
+<!-- チャット管理パネル -->
+<div class="annp-panel" id="chatPanel">
+  <div class="annp-head" style="cursor:default;">
+    <div class="annp-left">
+      <span style="font-size:22px;">💬</span>
+      <div>
+        <div class="annp-title">チャット管理</div>
+        <div class="annp-desc">全体チャットの設定・自動返信・削除</div>
+      </div>
+    </div>
+  </div>
+  <div class="annp-body open annp-form" style="margin:0;">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="chatClosedToggle">チャットを閉鎖する
+    </label>
+
+    <div>
+      <label>チャットBAN（表示名）</label>
+      <div class="ban-tags" id="chatBanTags"></div>
+      <div class="annp-row">
+        <div><input type="text" id="chatBanInput" maxlength="20" placeholder="表示名"></div>
+        <button class="annp-btn" id="chatBanAdd">追加</button>
+      </div>
+    </div>
+
+    <div>
+      <label>NGワード</label>
+      <div class="ban-tags" id="ngTags"></div>
+      <div class="annp-row">
+        <div><input type="text" id="ngInput" maxlength="50" placeholder="NGワード"></div>
+        <button class="annp-btn" id="ngAdd">追加</button>
+      </div>
+    </div>
+
+    <div>
+      <label>キーワード自動返信</label>
+      <div class="annp-row">
+        <div><input type="text" id="kwKey" maxlength="50" placeholder="キーワード"></div>
+        <div style="flex:2;"><input type="text" id="kwReply" maxlength="200" placeholder="返信内容"></div>
+        <div><input type="text" id="kwName" maxlength="20" placeholder="bot名（空欄はBOT）"></div>
+        <button class="annp-btn" id="kwAdd">登録</button>
+      </div>
+      <div class="annp-list" id="kwList" style="margin-top:8px;"></div>
+    </div>
+
+    <div>
+      <label>メッセージ（最新100件）</label>
+      <div class="annp-row" style="margin-bottom:8px;">
+        <div><input type="text" id="chatSearch" placeholder="名前・本文で絞り込み"></div>
+        <button class="annp-btn" id="chatDeleteAll">🗑 全件削除</button>
+      </div>
+      <div class="annp-list" id="chatLog" style="max-height:360px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 重複のため無効化
+<div class="annp-panel" id="chatPanel">
+  <div class="annp-head" style="cursor:default;">
+    <div class="annp-left">
+      <span style="font-size:22px;">💬</span>
+      <div>
+        <div class="annp-title">チャット管理</div>
+        <div class="annp-desc">全体チャットの設定・自動返信・削除</div>
+      </div>
+    </div>
+  </div>
+  <div class="annp-body open annp-form" style="margin:0;">
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="chatClosedToggle">チャットを閉鎖する
+    </label>
+
+    <div>
+      <label>チャットBAN（表示名）</label>
+      <div class="ban-tags" id="chatBanTags"></div>
+      <div class="annp-row">
+        <div><input type="text" id="chatBanInput" maxlength="20" placeholder="表示名"></div>
+        <button class="annp-btn" id="chatBanAdd">追加</button>
+      </div>
+    </div>
+
+    <div>
+      <label>NGワード</label>
+      <div class="ban-tags" id="ngTags"></div>
+      <div class="annp-row">
+        <div><input type="text" id="ngInput" maxlength="50" placeholder="NGワード"></div>
+        <button class="annp-btn" id="ngAdd">追加</button>
+      </div>
+    </div>
+
+    <div>
+      <label>キーワード自動返信</label>
+      <div class="annp-row">
+        <div><input type="text" id="kwKey" maxlength="50" placeholder="キーワード"></div>
+        <div style="flex:2;"><input type="text" id="kwReply" maxlength="200" placeholder="返信内容"></div>
+        <div><input type="text" id="kwName" maxlength="20" placeholder="bot名（空欄はBOT）"></div>
+        <button class="annp-btn" id="kwAdd">登録</button>
+      </div>
+      <div class="annp-list" id="kwList" style="margin-top:8px;"></div>
+    </div>
+
+    <div>
+      <label>メッセージ（最新100件）</label>
+      <div class="annp-row" style="margin-bottom:8px;">
+        <div><input type="text" id="chatSearch" placeholder="名前・本文で絞り込み"></div>
+        <button class="annp-btn" id="chatDeleteAll">🗑 全件削除</button>
+      </div>
+      <div class="annp-list" id="chatLog" style="max-height:360px;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+-->
+<!-- お知らせ発信パネル（peji の右下「お知らせ」に表示される） -->
+<div class="annp-panel">
+  <div class="annp-head" onclick="toggleAnnPanel()">
+    <div class="annp-left">
+      <span style="font-size:22px;">📢</span>
+      <div>
+        <div class="annp-title">お知らせ発信</div>
+        <div class="annp-desc" id="annPanelDesc">読み込み中...</div>
+      </div>
+    </div>
+    <span id="annPanelArrow" style="font-size:16px;color:var(--text-muted);transition:transform .2s;transform:rotate(180deg);">▼</span>
+  </div>
+  <div class="annp-body open" id="annPanelBody">
+    <div class="annp-form" id="annForm">
+      <div>
+        <label>タイトル</label>
+        <input type="text" id="annTitle" maxlength="60" placeholder="例：メンテナンスのお知らせ">
+      </div>
+      <div>
+        <label>本文</label>
+        <textarea id="annBody" maxlength="1000" placeholder="本文（改行できます）"></textarea>
+      </div>
+      <div class="annp-row">
+        <div>
+          <label>日付</label>
+          <input type="date" id="annDate">
+        </div>
+        <div>
+          <label>宛先</label>
+          <select id="annTo" style="width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:13px;font-family:inherit;outline:none;">
+            <option value="">全員</option>
+          </select>
+        </div>
+        <div style="flex:2;">
+          <label>リンク（任意）</label>
+          <input type="text" id="annUrl" placeholder="https://...">
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--wait);cursor:pointer;margin-bottom:10px;text-transform:none;letter-spacing:0;">
+          <input type="checkbox" id="annImportant" style="accent-color:#ff9f0a;">⚠️ 重要
+        </label>
+      </div>
+      <div>
+        <label>画像（任意）</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="annImageUrl" placeholder="画像URL https://..." style="flex:1;min-width:180px;width:auto;">
+          <label class="annp-btn sub" style="margin:0;cursor:pointer;text-transform:none;letter-spacing:0;display:inline-block;width:auto;">
+            📷 画像を選択<input type="file" id="annImageFile" accept="image/*" style="display:none;">
+          </label>
+          <button type="button" class="annp-btn sub" onclick="clearAnnImage()">画像を外す</button>
+        </div>
+        <img id="annImagePreview" alt="" style="display:none;max-width:220px;max-height:150px;margin-top:8px;border-radius:8px;border:1px solid var(--border);">
+        <div id="annImageInfo" style="font-size:11px;color:var(--text-muted);margin-top:4px;"></div>
+      </div>
+      <div>
+        <label>アンケートの選択肢（任意・1行に1つ、2つ以上）</label>
+        <textarea id="annPoll" maxlength="500" placeholder="はい&#10;いいえ" style="min-height:72px;"></textarea>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer;">
+        <input type="checkbox" id="annPopup">開いたら全員に表示（宛先が個人なら本人のみ／アンケートは回答するまで毎回）
+      </label>
+      <div style="display:flex;gap:10px;">
+        <button class="annp-btn" id="annSubmitBtn" onclick="submitAnn()">📢 投稿する</button>
+        <button class="annp-btn sub" id="annCancelBtn" onclick="cancelAnnEdit()" style="display:none;">編集をやめる</button>
+      </div>
+    </div>
+    <div class="annp-list" id="annAdminList"></div>
+  </div>
+</div>
+
+<div class="toolbar" style="margin-top:16px;">
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="名前で絞り込み...">
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <!-- オンライン更新インジケーター -->
+    <span id="presenceRefreshLabel" style="font-size:11px;color:var(--text-muted);display:none;align-items:center;gap:5px;">
+      <span class="dot-online" style="animation:none;opacity:0.5;"></span>次回更新: <span id="presenceCountdown">30</span>秒後
+    </span>
+    <button class="refresh-btn" id="refreshBtn">🔄 更新</button>
+  </div>
+</div>
+
+<!-- メインユーザーテーブル -->
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:9%">本名 / 状態</th>
+        <th style="width:10%">表示名</th>
+        <th style="width:6%">Status</th>
+        <th style="width:5%">グループ</th>
+        <th style="width:5%">管理者</th>
+        <th style="width:6%">⭐ サブ管</th>
+        <th style="width:11%">ユーザー名 / PW</th>
+        <th style="width:8%">名前変更</th>
+        <th style="width:6%">🔁 再入力</th>
+        <th style="width:7%">🔑 PW変更</th>
+        <th style="width:13%">操作</th>
+      </tr>
+    </thead>
+    <tbody id="userTableBody">
+      <tr class="loading-row">
+        <td colspan="11"><div class="spinner"></div><br>読み込み中...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="toast"></div>
+
+<div id="confirmOverlay">
+  <div id="confirmBox">
+    <h3 id="confirmTitle">⚠ 削除しますか？</h3>
+    <p id="confirmMsg">この操作は取り消せません。</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" id="confirmCancelBtn">キャンセル</button>
+      <button class="btn-confirm-ok"     id="confirmOkBtn">削除する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ユーザー名・PW変更モーダル -->
+<div id="editUserOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;justify-content:center;align-items:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 24px;width:min(400px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.7);">
+    <h3 style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">✏️ ユーザー名 / パスワード変更</h3>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px;" id="editUserSubtitle"></p>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:11px;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:5px;">表示名</label>
+      <input id="editDisplayNameInput" type="text" maxlength="20"
+        style="width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font-size:14px;outline:none;font-family:inherit;transition:border .15s;"
+        onfocus="this.style.borderColor='var(--accent2)'" onblur="this.style.borderColor='var(--border)'">
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">20文字以内。重複OK。管理者の変更はユーザーの「1日1回」制限を消費しません。</div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="font-size:11px;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:5px;">ユーザー名</label>
+      <input id="editUsernameInput" type="text" maxlength="30"
+        style="width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font-size:14px;outline:none;font-family:inherit;transition:border .15s;"
+        onfocus="this.style.borderColor='var(--accent2)'" onblur="this.style.borderColor='var(--border)'">
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">英数字・_のみ。3文字以上。</div>
+    </div>
+    <div style="margin-bottom:18px;">
+      <label style="font-size:11px;letter-spacing:.08em;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:5px;">新しいパスワード</label>
+      <input id="editPasswordInput" type="text" maxlength="64" placeholder="変更しない場合は空欄"
+        style="width:100%;padding:9px 12px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);font-size:14px;outline:none;font-family:inherit;transition:border .15s;"
+        onfocus="this.style.borderColor='var(--accent2)'" onblur="this.style.borderColor='var(--border)'">
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;">ハッシュ化して保存します。4文字以上。</div>
+    </div>
+    <div id="editUserErr" style="font-size:12px;color:var(--ng);min-height:16px;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button onclick="closeEditUser()" style="padding:9px 18px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);font-size:13px;cursor:pointer;font-family:inherit;">キャンセル</button>
+      <button id="editUserSubmitBtn" onclick="submitEditUser()"
+        style="padding:9px 20px;border-radius:6px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .12s;">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 再入力確認モーダル -->
+<div id="reloginOverlay">
+  <div id="reloginBox">
+    <h3>🔁 再入力を要求</h3>
+    <p id="reloginMsg">このユーザーに再ログインを要求します。<br>次回Ctrl+Uを押したときにログイン画面が表示されます。</p>
+    <div class="rl-btns">
+      <button class="btn-rl-cancel" onclick="closeReloginModal()">キャンセル</button>
+      <button class="btn-rl-ok" id="reloginOkBtn">要求する</button>
+    </div>
+  </div>
+</div>
+
+<!-- PW変更要求モーダル -->
+<div id="pwreqOverlay">
+  <div id="pwreqBox">
+    <h3>🔑 パスワード変更を要求</h3>
+    <p id="pwreqMsg">このユーザーにパスワードの変更を要求します。<br>次回ログイン時またはCtrl+U時に変更画面が表示されます。</p>
+    <div class="pw-btns">
+      <button class="btn-pw-cancel" onclick="closePwreqModal()">キャンセル</button>
+      <button class="btn-pw-ok" id="pwreqOkBtn">要求する</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import {
+    getFirestore, collection, getDocs, doc, updateDoc,
+    deleteDoc, query, where, setDoc, getDoc, onSnapshot, writeBatch,
+    addDoc, orderBy, limit, deleteField
+  } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence }
+    from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDmv5WbPp6298HNLSOa6h0AMuieM0H6l1s",
+    authDomain:        "fir-66339.firebaseapp.com",
+    projectId:         "fir-66339",
+    storageBucket:     "fir-66339.firebasestorage.app",
+    messagingSenderId: "876017617963",
+    appId:             "1:876017617963:web:5ba304f8f6e0d9dff0ae6e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  const MY_GROUP = '2';
+
+  const tbody            = document.getElementById("userTableBody");
+  const searchInput      = document.getElementById("searchInput");
+  const refreshBtn       = document.getElementById("refreshBtn");
+  const toast            = document.getElementById("toast");
+  const confirmOverlay   = document.getElementById("confirmOverlay");
+  const confirmTitle     = document.getElementById("confirmTitle");
+  const confirmMsg       = document.getElementById("confirmMsg");
+  const confirmOkBtn     = document.getElementById("confirmOkBtn");
+  const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+  const countTotal       = document.getElementById("countTotal");
+  const countOk          = document.getElementById("countOk");
+  const countWait        = document.getElementById("countWait");
+  const countNg          = document.getElementById("countNg");
+  const countOnline      = document.getElementById("countOnline");
+
+  let allUsers = [];
+  let pendingDeleteId = null;
+  let confirmCallback = null;
+
+  // ━━━ リアルタイムクロック ━━━
+  function updateClock() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById('liveClock').textContent =
+      `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} `+
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ━━━ プレゼンス自動リフレッシュ（30秒ごとにオンライン表示を再計算） ━━━
+  let presenceCountdownVal = 30;
+  const presenceCountdownEl = document.getElementById('presenceCountdown');
+  setInterval(() => {
+    presenceCountdownVal--;
+    if (presenceCountdownVal <= 0) {
+      presenceCountdownVal = 30;
+      if (allUsers.length) renderTable(allUsers);
+    }
+    presenceCountdownEl.textContent = presenceCountdownVal;
+  }, 1000);
+
+  // ━━━ トースト ━━━
+  function showToast(msg, duration = 3000) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), duration);
+  }
+
+  confirmOkBtn.addEventListener("click", async function() {
+    confirmOverlay.classList.remove("active");
+    if (confirmCallback) {
+      await confirmCallback(); confirmCallback = null;
+    } else if (pendingDeleteId) {
+      const id = pendingDeleteId;
+      const user = allUsers.find(u => u.id === id);
+      const name = user ? user.name : "";
+      try {
+        await deleteDoc(doc(db, "users", id));
+        allUsers = allUsers.filter(u => u.id !== id);
+        renderTable(allUsers);
+        showToast(`🗑 「${name}」を削除しました`);
+      } catch (e) { showToast("削除に失敗しました"); }
+      pendingDeleteId = null;
+    }
+  });
+
+  confirmCancelBtn.addEventListener("click", function() {
+    confirmOverlay.classList.remove("active");
+    pendingDeleteId = null; confirmCallback = null;
+  });
+  confirmOverlay.addEventListener("click", function(e) {
+    if (e.target === confirmOverlay) {
+      confirmOverlay.classList.remove("active");
+      pendingDeleteId = null; confirmCallback = null;
+    }
+  });
+
+  // ━━━ オンライン表示（改善版） ━━━
+  // lastSeen から経過時間を計算し、段階的に表示する
+  // ・5分以内   → 🟢 オンライン（パルスアニメ）
+  // ・5〜30分   → 🟡 XX分前（点滅）
+  // ・今日（30分〜）→ 🔵 今日 HH:mm
+  // ・昨日      → ⚫ 昨日 HH:mm
+  // ・それ以前  → ⚫ MM/DD HH:mm
+  // ・未取得    → ⚫ なし
+
+  // ━━━ リアルタイム在席（presence_2） ━━━
+  const ONLINE_MS = 90 * 1000;
+  let presenceByUid = {}, presenceByName = {};
+  function presTs(p) { return (p.ts && p.ts.seconds) ? p.ts.seconds * 1000 : (p.localTs || null); }
+  function getPresence(user) {
+    const p = presenceByUid[user.id] || presenceByName[user.name] || presenceByName[user.username];
+    if (!p) return null;
+    const t = presTs(p);
+    return (t && Date.now() - t < ONLINE_MS) ? p : null;
+  }
+  function subscribePresence() {
+    onSnapshot(collection(db, 'presence_2'), snap => {
+      presenceByUid = {}; presenceByName = {};
+      snap.docs.forEach(d => {
+        const p = d.data();
+        if (p.uid) presenceByUid[p.uid] = p;
+        else if (p.name) presenceByName[p.name] = p;   // uid 未対応の古い端末のみ名前で照合
+      });
+      if (allUsers.length) renderTable(allUsers);
+    }, e => console.error('presence_2', e));
+  }
+  setInterval(() => { if (allUsers.length) renderTable(allUsers); }, 10000);
+
+  function getLastSeenMs(lastSeen) {
+    if (!lastSeen) return null;
+    const ts = lastSeen.toDate ? lastSeen.toDate().getTime() : new Date(lastSeen).getTime();
+    return isNaN(ts) ? null : ts;
+  }
+
+  function presenceBadge(user) {
+    const p = getPresence(user);
+    if (p) {
+      const v = p.view ? ' ・' + escapeHTML(p.view) : '';
+      if (p.away) return `<span class="presence-recent" title="タブが非表示"><span class="dot-recent"></span>離席中${v}</span>`;
+      return `<span class="presence-online"><span class="dot-online"></span>オンライン${v}</span>`;
+    }
+    const lastSeen = user.lastSeen;
+    const ts = getLastSeenMs(lastSeen);
+    if (ts === null) {
+      return `<span class="presence-offline"><span class="dot-offline"></span>未取得</span>`;
+    }
+    const now    = Date.now();
+    const diffMs = now - ts;
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffMs / 60000);
+    const diffHr  = Math.floor(diffMs / 3600000);
+
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2,'0');
+    const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    if (diffMs < 60 * 1000) {
+      return `<span class="presence-recent"><span class="dot-recent"></span>${diffSec}秒前に退出</span>`;
+    }
+    if (diffMs < 30 * 60 * 1000) {
+      // 5〜30分 → 最近
+      return `<span class="presence-recent" title="最終確認: ${timeStr}"><span class="dot-recent"></span>${diffMin}分前</span>`;
+    }
+    // 今日かどうか
+    const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+    if (ts >= todayStart.getTime()) {
+      return `<span class="presence-today" title="最終確認: 今日 ${timeStr}"><span class="dot-today"></span>今日 ${timeStr}</span>`;
+    }
+    // 昨日かどうか
+    const yesterdayStart = new Date(todayStart); yesterdayStart.setDate(yesterdayStart.getDate()-1);
+    if (ts >= yesterdayStart.getTime()) {
+      return `<span class="presence-offline" title="最終確認: 昨日 ${timeStr}"><span class="dot-offline"></span>昨日 ${timeStr}</span>`;
+    }
+    // それ以前
+    const dateStr = `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${timeStr}`;
+    return `<span class="presence-offline" title="最終確認: ${dateStr}"><span class="dot-offline"></span>${dateStr}</span>`;
+  }
+
+  function isOnline(user) { return !!getPresence(user); }
+
+  function getInitial(name) { return name ? name.charAt(0).toUpperCase() : "?"; }
+
+  function badgeHTML(status) {
+    const map = { ok:{cls:"badge-ok",label:"許可"}, wait:{cls:"badge-wait",label:"待機中"}, ng:{cls:"badge-ng",label:"拒否"} };
+    const info = map[status] || {cls:"",label:escapeHTML(status)};
+    return `<span class="badge ${info.cls}">${info.label}</span>`;
+  }
+
+  function renderTable(users) {
+    countTotal.textContent  = users.length;
+    countOk.textContent     = users.filter(u => u.status === "ok").length;
+    countWait.textContent   = users.filter(u => u.status === "wait").length;
+    countNg.textContent     = users.filter(u => u.status === "ng").length;
+    const onlineCount = users.filter(u => isOnline(u)).length;
+    countOnline.textContent = onlineCount;
+    populateAnnTo();
+
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = q
+      ? users.filter(u => (u.name||'').toLowerCase().includes(q) || (u.realName||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q))
+      : users;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="11">ユーザーが見つかりません</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(user => {
+      const isAdmin       = !!user.isAdmin;
+      const isSubAdmin    = !!user.isSubAdmin;
+      const online        = isOnline(user);
+      const needsRelogin  = !!user.requireRelogin;
+      const needsPwChange = !!user.requirePwChange;
+
+      let rowStyle = '';
+      if (isAdmin) rowStyle = 'background:linear-gradient(90deg,rgba(255,200,0,0.10),rgba(255,200,0,0.04));border-left:3px solid #ffc800;';
+      else if (isSubAdmin) rowStyle = 'background:linear-gradient(90deg,rgba(255,215,0,0.06),rgba(255,215,0,0.02));border-left:3px solid rgba(255,215,0,0.5);';
+      else if (online) rowStyle = 'border-left:3px solid rgba(0,230,118,0.5);';
+
+      return `
+      <tr data-id="${escapeHTML(user.id)}" style="${rowStyle}">
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <span style="font-size:11px;color:${isAdmin ? '#ffd700' : isSubAdmin ? 'rgba(255,215,0,0.7)' : 'var(--text-muted)'};">
+              ${escapeHTML(user.realName || '—')}
+            </span>
+            ${presenceBadge(user)}
+          </div>
+        </td>
+        <td>
+          <div class="user-name">
+            <div class="user-avatar" style="${isAdmin ? 'background:#b8860b;border:1px solid #ffd700;color:#fff;' : isSubAdmin ? 'background:#5a4a00;border:1px solid rgba(255,215,0,0.5);' : online ? 'border:2px solid var(--ok);' : ''}">
+              ${getInitial(user.name)}
+            </div>
+            <span class="user-name-text" style="${isAdmin ? 'color:#ffd700;font-weight:700;' : isSubAdmin ? 'color:rgba(255,215,0,0.85);' : ''}">
+              ${escapeHTML(user.name)}${isAdmin ? ' 👑' : isSubAdmin ? ' ⭐' : ''}
+            </span>
+          </div>
+        </td>
+        <td>${badgeHTML(user.status)}</td>
+        <td>
+          <div class="action-btns">
+            ${['1','2','3','4','5'].map(g => `<button class="btn ${user.group===g ? 'btn-ok' : ''}" onclick="setUserGroup(${jsArg(user.id)},${jsArg(user.name)},'${g}')" style="${user.group===g ? '' : 'opacity:0.4'}">${g}</button>`).join('')}
+          </div>
+        </td>
+        <td>
+          <button class="btn ${user.isAdmin ? 'btn-ok' : ''}"
+            onclick="toggleAdmin(${jsArg(user.id)},${jsArg(user.name)})"
+            style="${user.isAdmin ? '' : 'opacity:0.4'}"
+          >${user.isAdmin ? '👑 管' : '👑'}</button>
+        </td>
+        <td>
+          <button class="btn btn-star ${user.isSubAdmin ? 'active' : ''}"
+            onclick="toggleSubAdmin(${jsArg(user.id)},${jsArg(user.name)})"
+          >${user.isSubAdmin ? '⭐ サブ' : '⭐'}</button>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span style="font-size:9px;color:var(--text-muted);width:16px;flex-shrink:0;">ID</span>
+              <code style="font-size:11px;color:var(--accent2);background:rgba(92,107,192,.12);padding:2px 6px;border-radius:4px;letter-spacing:.02em;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHTML(user.username||'')}">${escapeHTML(user.username||'未設定')}</code>
+            </div>
+            <button onclick="openEditUser(${jsArg(user.id)},${jsArg(user.username)},${jsArg(user.name)})"
+              style="padding:3px 8px;border-radius:5px;border:1px solid rgba(92,107,192,.4);background:rgba(92,107,192,.1);color:var(--accent2);font-size:10px;cursor:pointer;font-family:inherit;white-space:nowrap;align-self:flex-start;">✏️ 変更</button>
+          </div>
+        </td>
+        <td>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+            <span style="font-size:10px;color:var(--text-muted);">
+              ${escapeHTML(user.nameChangedAt || '未変更')}
+            </span>
+            <button class="btn" style="font-size:10px;padding:3px 8px;opacity:.8;border-color:rgba(92,107,192,.4);color:var(--accent2);background:rgba(92,107,192,.08);"
+              onclick="resetNameChangeLimit(${jsArg(user.id)},${jsArg(user.name)})">🔓 解除</button>
+            ${user.nameChangeHistory && user.nameChangeHistory.length ?
+              '<details style="font-size:10px;color:var(--text-muted);margin-top:2px;"><summary style="cursor:pointer;">履歴</summary>' +
+              user.nameChangeHistory.slice(-3).reverse().map(h =>
+                '<div>' + escapeHTML(h.from) + '→' + escapeHTML(h.to) +
+                '<br><span style="color:var(--text-muted);">' + escapeHTML(h.date) + '</span></div>'
+              ).join('') + '</details>' : ''}
+          </div>
+        </td>
+        <td>
+          <button
+            class="btn btn-relogin ${needsRelogin ? 'active' : ''}"
+            onclick="handleReloginBtn(${jsArg(user.id)},${jsArg(user.name)},${needsRelogin})"
+            title="${needsRelogin ? '再入力要求中（クリックで解除）' : 'ログイン再入力を要求'}"
+          >${needsRelogin ? '⏳ 要求中' : '🔁 再入力'}</button>
+        </td>
+        <td>
+          <button
+            class="btn btn-pwreq ${needsPwChange ? 'active' : ''}"
+            onclick="handlePwreqBtn(${jsArg(user.id)},${jsArg(user.name)},${needsPwChange})"
+            title="${needsPwChange ? 'PW変更要求中（クリックで解除）' : 'パスワード変更を要求'}"
+          >${needsPwChange ? '⏳ 要求中' : '🔑 PW変更'}</button>
+        </td>
+        <td>
+          <div class="action-btns">
+            <button class="btn btn-ok"
+              onclick="handleAllow(${jsArg(user.id)},${jsArg(user.name)})"
+              ${user.status === 'ok' ? 'disabled' : ''}>✓ 許可</button>
+            <button class="btn btn-ng"
+              onclick="handleDeny(${jsArg(user.id)},${jsArg(user.name)})"
+              ${user.status === 'ng' ? 'disabled' : ''}>✕ 拒否</button>
+            <button class="btn btn-del"
+              onclick="handleDelete(${jsArg(user.id)},${jsArg(user.name)})"
+              title="削除">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `}).join("");
+  }
+
+  const jsArg = s => escapeHTML(JSON.stringify(String(s||'')));
+
+  function escapeHTML(str) {
+    return String(str||'').replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function subscribeUsers() {
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="11"><div class="spinner"></div><br>読み込み中...</td></tr>`;
+    try {
+      const q = query(collection(db,"users"), where("group","in",["1","2","3","4","5"]));
+      onSnapshot(q, (snapshot) => {
+        allUsers = snapshot.docs.map(d => ({id:d.id,...d.data()}));
+        renderTable(allUsers);
+        presenceCountdownVal = 30; // Firestoreから更新来たらカウントリセット
+      }, (e) => {
+        tbody.innerHTML = `<tr class="empty-row"><td colspan="11">⚠ データ取得に失敗しました<br><small>${e.message}</small></td></tr>`;
+        showToast("エラー: " + e.message, 6000);
+      });
+    } catch(e) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="11">⚠ 初期化エラー<br><small>${e.message}</small></td></tr>`;
+    }
+  }
+
+  // ━━━ 再入力ボタン ━━━
+  let reloginTargetId = null, reloginTargetName = null, reloginCurrentVal = false;
+
+  window.handleReloginBtn = function(id, name, isActive) {
+    reloginTargetId = id; reloginTargetName = name; reloginCurrentVal = isActive;
+    const msgEl = document.getElementById('reloginMsg');
+    const okBtn = document.getElementById('reloginOkBtn');
+    const overlay = document.getElementById('reloginOverlay');
+    if (isActive) {
+      msgEl.textContent = `「${name}」への再入力要求を解除します。`;
+      okBtn.textContent = '解除する'; okBtn.style.background = 'rgba(0,230,118,0.15)';
+      okBtn.style.borderColor = 'var(--ok)'; okBtn.style.color = 'var(--ok)';
+    } else {
+      msgEl.innerHTML = `「<strong style="color:var(--text)">${escapeHTML(name)}</strong>」に再ログインを要求します。<br>次回 Ctrl+U を押したときにログイン画面が表示されます。`;
+      okBtn.textContent = '要求する'; okBtn.style.background = 'rgba(255,120,0,0.18)';
+      okBtn.style.borderColor = '#ff8c42'; okBtn.style.color = '#ff8c42';
+    }
+    overlay.classList.add('active');
+  };
+
+  window.closeReloginModal = function() {
+    document.getElementById('reloginOverlay').classList.remove('active');
+    reloginTargetId = null;
+  };
+
+  document.getElementById('reloginOkBtn').addEventListener('click', async () => {
+    if (!reloginTargetId) return;
+    const id = reloginTargetId, name = reloginTargetName, newVal = !reloginCurrentVal;
+    window.closeReloginModal();
+    try {
+      await updateDoc(doc(db,'users', id), { requireRelogin: newVal });
+      const user = allUsers.find(u => u.id === id);
+      if (user) user.requireRelogin = newVal;
+      renderTable(allUsers);
+      showToast(newVal ? `🔁 「${name}」に再入力を要求しました` : `✅ 「${name}」の再入力要求を解除しました`);
+    } catch(e) { showToast('エラー: ' + e.message); }
+  });
+
+  document.getElementById('reloginOverlay').addEventListener('click', function(e) { if (e.target === this) window.closeReloginModal(); });
+
+  // ━━━ PW変更要求ボタン ━━━
+  let pwreqTargetId = null, pwreqTargetName = null, pwreqCurrentVal = false;
+
+  window.handlePwreqBtn = function(id, name, isActive) {
+    pwreqTargetId = id; pwreqTargetName = name; pwreqCurrentVal = isActive;
+    const msgEl = document.getElementById('pwreqMsg');
+    const okBtn = document.getElementById('pwreqOkBtn');
+    const overlay = document.getElementById('pwreqOverlay');
+    if (isActive) {
+      msgEl.textContent = `「${name}」へのパスワード変更要求を解除します。`;
+      okBtn.textContent = '解除する'; okBtn.style.background = 'rgba(0,230,118,0.15)';
+      okBtn.style.borderColor = 'var(--ok)'; okBtn.style.color = 'var(--ok)';
+    } else {
+      msgEl.innerHTML = `「<strong style="color:var(--text)">${escapeHTML(name)}</strong>」にパスワードの変更を要求します。<br>次回ログイン時または Ctrl+U 時に変更画面が表示されます。`;
+      okBtn.textContent = '要求する'; okBtn.style.background = 'rgba(206,147,216,0.18)';
+      okBtn.style.borderColor = 'var(--pw)'; okBtn.style.color = 'var(--pw)';
+    }
+    overlay.classList.add('active');
+  };
+
+  window.closePwreqModal = function() {
+    document.getElementById('pwreqOverlay').classList.remove('active');
+    pwreqTargetId = null;
+  };
+
+  document.getElementById('pwreqOkBtn').addEventListener('click', async () => {
+    if (!pwreqTargetId) return;
+    const id = pwreqTargetId, name = pwreqTargetName, newVal = !pwreqCurrentVal;
+    window.closePwreqModal();
+    try {
+      await updateDoc(doc(db,'users', id), { requirePwChange: newVal });
+      const user = allUsers.find(u => u.id === id);
+      if (user) user.requirePwChange = newVal;
+      renderTable(allUsers);
+      showToast(newVal ? `🔑 「${name}」にパスワード変更を要求しました` : `✅ 「${name}」のパスワード変更要求を解除しました`);
+    } catch(e) { showToast('エラー: ' + e.message); }
+  });
+
+  document.getElementById('pwreqOverlay').addEventListener('click', function(e) { if (e.target === this) window.closePwreqModal(); });
+
+  // ━━━ グループ・管理者・サブ管 ━━━
+  window.setUserGroup = async function(id, name, group) {
+    try {
+      await updateDoc(doc(db,"users",id), {group});
+      const user = allUsers.find(u => u.id === id); if (user) user.group = group;
+      renderTable(allUsers); showToast('✅ 「' + name + '」のグループ: ' + group);
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  window.toggleAdmin = async function(id, name) {
+    const user = allUsers.find(u => u.id === id); if (!user) return;
+    const newVal = !user.isAdmin;
+    try {
+      await updateDoc(doc(db,"users",id), {isAdmin: newVal});
+      user.isAdmin = newVal; renderTable(allUsers);
+      showToast(newVal ? '👑 「' + name + '」を管理者に指定' : '「' + name + '」の管理者を解除');
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  window.toggleSubAdmin = async function(id, name) {
+    const user = allUsers.find(u => u.id === id); if (!user) return;
+    const newVal = !user.isSubAdmin;
+    try {
+      await updateDoc(doc(db,"users",id), {isSubAdmin: newVal});
+      user.isSubAdmin = newVal; renderTable(allUsers);
+      showToast(newVal ? '⭐ 「' + name + '」をサブ管理者に指定' : '「' + name + '」のサブ管理者を解除');
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  window.handleAllow = async function(id, name) {
+    try {
+      await updateDoc(doc(db,"users",id), {status:"ok"});
+      const user = allUsers.find(u => u.id === id); if (user) user.status = "ok";
+      renderTable(allUsers); showToast(`✅ 「${name}」を許可しました`);
+    } catch(e) { showToast("更新に失敗しました"); }
+  };
+
+  window.handleDeny = async function(id, name) {
+    try {
+      await updateDoc(doc(db,"users",id), {status:"ng"});
+      const user = allUsers.find(u => u.id === id); if (user) user.status = "ng";
+      renderTable(allUsers); showToast(`🚫 「${name}」を拒否しました`);
+    } catch(e) { showToast("更新に失敗しました"); }
+  };
+
+  window.handleDelete = function(id, name) {
+    confirmCallback = null; pendingDeleteId = id;
+    confirmTitle.textContent = "⚠ ユーザーを削除しますか？";
+    confirmMsg.innerHTML = `<strong style="color:var(--text)">${escapeHTML(name)}</strong> のデータを完全に削除します。`;
+    confirmOkBtn.textContent = "削除する";
+    confirmOverlay.classList.add("active");
+  };
+
+  window.resetNameChangeLimit = async function(id, name) {
+    try {
+      await updateDoc(doc(db,"users",id), {nameChangedAt:""});
+      const user = allUsers.find(u => u.id === id); if (user) user.nameChangedAt = "";
+      renderTable(allUsers); showToast('🔓 「' + name + '」の表示名変更制限を解除しました');
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  searchInput.addEventListener("input", () => renderTable(allUsers));
+  refreshBtn.addEventListener("click", () => {
+    presenceCountdownVal = 30;
+    renderTable(allUsers);
+    showToast("🔄 表示を更新しました", 1500);
+  });
+
+  // ━━━ 一般公開モード ━━━
+  const publicToggle = document.getElementById("publicModeToggle");
+  const publicBar    = document.getElementById("publicModeBar");
+  const publicDesc   = document.getElementById("publicModeDesc");
+  let publicModeLoading = true;
+
+  async function loadPublicMode() {
+    publicModeLoading = true;
+    try {
+      const snap = await getDoc(doc(db,"config","publicMode"));
+      const val = snap.exists() ? snap.data().value === true : false;
+      publicToggle.checked = val; updatePublicModeUI(val);
+    } catch(e) {}
+    finally { publicModeLoading = false; }
+  }
+
+  function updatePublicModeUI(isOn) {
+    if (isOn) { publicBar.classList.add("active"); publicDesc.textContent = "ON：申請者は全員自動的に許可されます"; }
+    else { publicBar.classList.remove("active"); publicDesc.textContent = "OFF：申請者は管理者の許可が必要です"; }
+  }
+
+  publicToggle.addEventListener("change", async function() {
+    if (publicModeLoading) return;
+    const isOn = publicToggle.checked;
+    updatePublicModeUI(isOn);
+    try {
+      await setDoc(doc(db,"config","publicMode"), {key:"publicMode",value:isOn}, {merge:true});
+      showToast(isOn ? "🌐 一般公開モード ON" : "🔒 一般公開モード OFF", 3000);
+    } catch(e) {
+      publicToggle.checked = !isOn; updatePublicModeUI(!isOn);
+      showToast("保存に失敗しました: " + e.message, 4000);
+    }
+  });
+
+  // ━━━ アク禁管理 ━━━
+  let banList = [], allBanned = false;
+
+  async function loadBanList() {
+    try {
+      const snap = await getDoc(doc(db,"config","banList"));
+      if (snap.exists()) { banList = snap.data().names||[]; allBanned = snap.data().allBanned||false; }
+    } catch(e) {}
+    renderBanList();
+  }
+
+  async function saveBanList() {
+    try { await setDoc(doc(db,"config","banList"), {names:banList, allBanned}); }
+    catch(e) { showToast("アク禁保存エラー: " + e.message); }
+  }
+
+  function renderBanList() {
+    const tagsEl = document.getElementById("banTags");
+    const panel  = document.getElementById("banPanel");
+    const btn    = document.getElementById("banAllBtn");
+    const desc   = document.getElementById("banPanelDesc");
+    if (allBanned) { panel.classList.add("all-banned"); btn.classList.add("active"); btn.textContent = "✅ 全員アク禁中 (解除)"; }
+    else { panel.classList.remove("all-banned"); btn.classList.remove("active"); btn.textContent = "全員アク禁"; }
+    desc.textContent = "アク禁リスト: " + banList.length + "人" + (allBanned ? " ／ ⚠ 全員アク禁中" : "");
+    if (!banList.length) {
+      tagsEl.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">アク禁ユーザーなし</span>';
+    } else {
+      tagsEl.innerHTML = banList.map((name,i) =>
+        '<div class="ban-tag">' + escapeHTML(name) + '<button onclick="removeBan(' + i + ')">×</button></div>'
+      ).join('');
+    }
+  }
+
+  window.addBanName = async function() {
+    const input = document.getElementById("banNameInput");
+    const name = input.value.trim();
+    if (!name) return;
+    if (banList.includes(name)) { showToast("既にアク禁済みです"); return; }
+    banList.push(name); input.value = '';
+    await saveBanList(); renderBanList(); showToast("🚫 「" + name + "」をアク禁しました");
+  };
+
+  window.removeBan = async function(i) {
+    const name = banList[i]; banList.splice(i, 1);
+    await saveBanList(); renderBanList(); showToast("✅ 「" + name + "」のアク禁を解除しました");
+  };
+
+  window.toggleAllBan = async function() {
+    allBanned = !allBanned;
+    await saveBanList(); renderBanList();
+    showToast(allBanned ? "🚫 全員アク禁にしました" : "✅ 全員アク禁を解除しました");
+  };
+
+  document.getElementById("banNameInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") window.addBanName();
+  });
+
+  // ━━━ お知らせ発信（config/announcements_2） ━━━
+  // peji.html の右下「お知らせ」に表示される。保存形式:
+  //   config/announcements_2 = { list:[ {id,title,body,date,url,important}, ... ], updatedAt }
+  const ANN_DOC = doc(db, 'config', 'announcements_2');
+  let annList = [];
+  let annEditingKey = null;
+
+  // ── 画像 ──
+  let annImageData = '';
+  const annImgOk = s => /^(https?:\/\/|data:image\/)/i.test(s);
+
+  function annImageValue() {
+    return annImageData || document.getElementById('annImageUrl').value.trim();
+  }
+  function showAnnImagePreview() {
+    const v = annImageValue();
+    const pv = document.getElementById('annImagePreview');
+    const info = document.getElementById('annImageInfo');
+    if (v && annImgOk(v)) {
+      pv.src = v; pv.style.display = 'block';
+      info.textContent = v.startsWith('data:') ? '保存サイズ: 約 ' + Math.round(v.length / 1024) + ' KB' : '外部URLの画像';
+    } else {
+      pv.removeAttribute('src'); pv.style.display = 'none'; info.textContent = '';
+    }
+  }
+  window.clearAnnImage = function() {
+    annImageData = '';
+    document.getElementById('annImageUrl').value = '';
+    document.getElementById('annImageFile').value = '';
+    showAnnImagePreview();
+  };
+  document.getElementById('annImageUrl').addEventListener('input', () => {
+    annImageData = '';
+    showAnnImagePreview();
+  });
+  document.getElementById('annImageFile').addEventListener('change', function() {
+    const f = this.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { showToast('⚠ 画像ファイルを選んでください'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 900;
+        const r = Math.min(1, MAX / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.8, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 250000 && q > 0.3) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        if (out.length > 400000) { showToast('⚠ 画像が大きすぎます。URL指定か小さい画像にしてください', 4000); return; }
+        annImageData = out;
+        document.getElementById('annImageUrl').value = '';
+        showAnnImagePreview();
+      };
+      img.onerror = () => showToast('⚠ 画像を読み込めませんでした');
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // peji.html の既読管理と同じ規則のキー
+  function annKey(a) { return a.id ? String(a.id) : (a.date || '') + '|' + (a.title || ''); }
+  function annToday() {
+    const n = new Date(), p = v => String(v).padStart(2, '0');
+    return n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+  }
+
+  function populateAnnTo() {
+    const sel = document.getElementById('annTo'); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">全員</option>' + allUsers.slice()
+      .sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
+      .map(u => `<option value="${escapeHTML(u.id)}">${escapeHTML(u.name || '')}（${escapeHTML(u.realName || u.username || '')}）</option>`).join('');
+    sel.value = cur;
+  }
+
+  window.toggleAnnPanel = function() {
+    const open = document.getElementById('annPanelBody').classList.toggle('open');
+    document.getElementById('annPanelArrow').style.transform = open ? 'rotate(180deg)' : '';
+  };
+
+  function renderAnnAdminList() {
+    const el = document.getElementById('annAdminList');
+    document.getElementById('annPanelDesc').textContent =
+      '掲載中: ' + annList.length + '件（peji の右下「お知らせ」に表示されます）';
+    if (!annList.length) {
+      el.innerHTML = '<div style="text-align:center;padding:20px;font-size:12px;color:var(--text-muted);">お知らせはありません</div>';
+      return;
+    }
+    const rows = annList.map((a, i) => ({ a, i }))
+      .sort((x, y) => String(y.a.date || '').localeCompare(String(x.a.date || '')));
+    el.innerHTML = rows.map(({ a, i }) => `
+      <div class="annp-item ${a.important ? 'important' : ''}">
+        <div class="annp-item-main">
+          <div class="annp-item-title">${a.important ? '⚠️ ' : ''}${escapeHTML(a.title || '(無題)')}</div>
+          <div class="annp-item-meta">${escapeHTML(a.date || '日付なし')}${a.to && a.to.length ? ' ／ 👤 ' + escapeHTML(((allUsers.find(u => u.id === a.to[0]) || {}).name) || a.toName || '個人') + ' 宛' : ' ／ 全員'}${a.url ? ' ／ 🔗 リンクあり' : ''}${a.image ? ' ／ 🖼 画像あり' : ''}</div>
+          <div class="annp-item-body">${escapeHTML(a.body || '')}</div>
+        </div>
+        <div class="annp-item-btns">
+          ${a.poll ? `<button class="btn" onclick="showPollResult(${i})" title="回答結果">📊</button>` : ''}
+          <button class="btn" style="border-color:rgba(92,107,192,.4);color:var(--accent2);background:rgba(92,107,192,.1);" onclick="editAnn(${i})">✏️</button>
+          <button class="btn btn-del" onclick="deleteAnn(${i})" title="削除">🗑</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function resetAnnForm() {
+    annEditingKey = null;
+    clearAnnImage();
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annBody').value = '';
+    document.getElementById('annUrl').value = '';
+    document.getElementById('annImportant').checked = false;
+    document.getElementById('annPoll').value = '';
+    document.getElementById('annPopup').checked = false;
+    document.getElementById('annTo').value = '';
+    document.getElementById('annDate').value = annToday();
+    document.getElementById('annSubmitBtn').textContent = '📢 投稿する';
+    document.getElementById('annCancelBtn').style.display = 'none';
+  }
+
+  window.cancelAnnEdit = resetAnnForm;
+
+  window.editAnn = function(i) {
+    const a = annList[i]; if (!a) return;
+    annEditingKey = annKey(a);
+    const im = a.image || '';
+    annImageData = im.startsWith('data:') ? im : '';
+    document.getElementById('annImageUrl').value = im.startsWith('data:') ? '' : im;
+    document.getElementById('annImageFile').value = '';
+    showAnnImagePreview();
+    document.getElementById('annTitle').value = a.title || '';
+    document.getElementById('annBody').value = a.body || '';
+    document.getElementById('annUrl').value = a.url || '';
+    document.getElementById('annImportant').checked = !!a.important;
+    document.getElementById('annPoll').value = ((a.poll && a.poll.options) || []).join('\n');
+    document.getElementById('annPopup').checked = a.popup === true;
+    document.getElementById('annTo').value = (a.to && a.to[0]) || '';
+    document.getElementById('annDate').value = a.date || annToday();
+    document.getElementById('annSubmitBtn').textContent = '💾 更新する';
+    document.getElementById('annCancelBtn').style.display = '';
+    document.getElementById('annForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('annTitle').focus();
+  };
+
+  window.submitAnn = async function() {
+    const title = document.getElementById('annTitle').value.trim();
+    const body  = document.getElementById('annBody').value.trim();
+    const date  = document.getElementById('annDate').value || annToday();
+    const url   = document.getElementById('annUrl').value.trim();
+    const important = document.getElementById('annImportant').checked;
+    const toId = document.getElementById('annTo').value;
+    const toUser = allUsers.find(u => u.id === toId);
+    const to = toId ? [toId] : [];
+    const toName = toUser ? (toUser.name || '') : '';
+    if (!title) { showToast('⚠ タイトルを入力してください'); return; }
+    const options = [...new Set(document.getElementById('annPoll').value.split('\n').map(v => v.trim()).filter(Boolean))];
+    if (options.length === 1) { showToast('⚠ 選択肢は2つ以上入力してください'); return; }
+    const poll = options.length ? { options } : null;
+    const popup = document.getElementById('annPopup').checked;
+    if (url && !/^https?:\/\//i.test(url)) { showToast('⚠ リンクは http:// か https:// で始めてください', 4000); return; }
+    const image = annImageValue();
+    if (image && !annImgOk(image)) { showToast('⚠ 画像URLは http:// か https:// で始めてください', 4000); return; }
+
+    const btn = document.getElementById('annSubmitBtn');
+    btn.disabled = true;
+    const wasEditing = !!annEditingKey;
+    try {
+      const next = annList.map(a => a.id ? a : { ...a, id: annKey(a) });  // id 未設定の古い項目にも id を付与
+      if (annEditingKey) {
+        const idx = next.findIndex(a => annKey(a) === annEditingKey);
+        if (idx < 0) { showToast('⚠ 編集対象が見つかりません（他で削除された可能性）', 4000); resetAnnForm(); return; }
+        next[idx] = { ...next[idx], title, body, date, url, image, important, to, toName, poll, popup };
+      } else {
+        next.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, body, date, url, image, important, to, toName, poll, popup });
+      }
+      if (JSON.stringify(next).length > 900000) {
+        showToast('⚠ お知らせ全体の容量が上限に近すぎます。古いお知らせを消すか、画像をURL指定にしてください', 6000);
+        return;
+      }
+      await setDoc(ANN_DOC, { list: next, updatedAt: new Date() });
+      showToast(wasEditing ? '💾 お知らせを更新しました' : '📢 お知らせを投稿しました');
+      resetAnnForm();
+    } catch (e) {
+      showToast('投稿に失敗しました: ' + e.message, 5000);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  window.deleteAnn = function(i) {
+    const target = annList[i]; if (!target) return;
+    const key = annKey(target);
+    pendingDeleteId = null;
+    confirmCallback = async () => {
+      try {
+        const next = annList.filter(a => annKey(a) !== key).map(a => a.id ? a : { ...a, id: annKey(a) });
+        await setDoc(ANN_DOC, { list: next, updatedAt: new Date() });
+        if (annEditingKey === key) resetAnnForm();
+        showToast('🗑 お知らせを削除しました');
+      } catch (e) { showToast('削除に失敗しました: ' + e.message, 5000); }
+    };
+    confirmTitle.textContent = '⚠ お知らせを削除しますか？';
+    confirmMsg.innerHTML = '<strong style="color:var(--text)">' + escapeHTML(target.title || '(無題)') + '</strong> を削除します。';
+    confirmOkBtn.textContent = '削除する';
+    confirmOverlay.classList.add('active');
+  };
+
+  // ── アンケートの回答結果（pollVotes_2） ──
+  window.showPollResult = async function(i) {
+    const a = annList[i]; if (!a || !a.poll) return;
+    try {
+      const snap = await getDocs(query(collection(db, 'pollVotes_2'), where('pollId', '==', annKey(a))));
+      const names = new Map((a.poll.options || []).map(o => [o, []]));
+      snap.forEach(d => {
+        const v = d.data();
+        if (!names.has(v.answer)) names.set(v.answer, []);
+        names.get(v.answer).push(v.name || '(名前なし)');
+      });
+      alert((a.title || '') + '\n回答数: ' + snap.size + '人\n\n' +
+        [...names].map(([o, n]) => o + ': ' + n.length + '人' + (n.length ? '\n  ' + n.join('、') : '')).join('\n'));
+    } catch (e) { showToast('回答の取得エラー: ' + e.message, 5000); }
+  };
+
+  function subscribeAnnouncements() {
+    onSnapshot(ANN_DOC, snap => {
+      const raw = snap.exists() ? snap.data().list : [];
+      annList = Array.isArray(raw) ? raw : [];
+      renderAnnAdminList();
+    }, e => showToast('お知らせ取得エラー: ' + e.message, 5000));
+  }
+
+  // ━━━ SHA-256 ━━━
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  // ━━━ ユーザー名/PW編集モーダル ━━━
+  let editingUserId = null;
+
+  window.openEditUser = function(id, currentUsername, displayName) {
+    editingUserId = id;
+    document.getElementById('editUserSubtitle').textContent = '対象: ' + displayName + '（' + (currentUsername || '未設定') + '）';
+    document.getElementById('editUsernameInput').value = currentUsername || '';
+    document.getElementById('editDisplayNameInput').value = displayName || '';
+    document.getElementById('editPasswordInput').value = '';
+    document.getElementById('editUserErr').textContent = '';
+    document.getElementById('editUserSubmitBtn').disabled = false;
+    document.getElementById('editUserSubmitBtn').textContent = '保存';
+    document.getElementById('editUserOverlay').style.display = 'flex';
+    setTimeout(() => document.getElementById('editUsernameInput').focus(), 60);
+  };
+
+  window.closeEditUser = function() {
+    document.getElementById('editUserOverlay').style.display = 'none';
+    editingUserId = null;
+  };
+
+  document.getElementById('editUserOverlay').addEventListener('click', function(e) {
+    if (e.target === this) window.closeEditUser();
+  });
+
+  window.submitEditUser = async function() {
+    const btn = document.getElementById('editUserSubmitBtn');
+    const errEl = document.getElementById('editUserErr');
+    const newUser = document.getElementById('editUsernameInput').value.trim();
+    const newPw = document.getElementById('editPasswordInput').value;
+    const newName = document.getElementById('editDisplayNameInput').value.trim();
+    errEl.textContent = '';
+    if (!newUser && !newPw && !newName) { errEl.textContent = '表示名・ユーザー名・パスワードのいずれかを入力してください'; return; }
+    if (newName.length > 20) { errEl.textContent = '表示名は20文字以内にしてください'; return; }
+    if (newUser && !/^[a-zA-Z0-9_]+$/.test(newUser)) { errEl.textContent = 'ユーザー名は英数字・_のみ使えます'; return; }
+    if (newUser && newUser.length < 3) { errEl.textContent = 'ユーザー名は3文字以上にしてください'; return; }
+    if (newPw && newPw.length < 4) { errEl.textContent = 'パスワードは4文字以上にしてください'; return; }
+    btn.disabled = true; btn.textContent = '保存中...';
+    try {
+      const updates = {};
+      if (newUser) {
+        const currentUser = allUsers.find(u => u.id === editingUserId);
+        if (!currentUser || newUser !== currentUser.username) {
+          const dup = await getDocs(query(collection(db,'users'), where('username','==',newUser)));
+          if (dup.docs.filter(d => d.id !== editingUserId).length) {
+            errEl.textContent = 'そのユーザー名はすでに使われています';
+            btn.disabled = false; btn.textContent = '保存'; return;
+          }
+          updates.username = newUser;
+        }
+      }
+      const cu = allUsers.find(u => u.id === editingUserId);
+      if (newName && (!cu || newName !== cu.name)) {
+        updates.name = newName;
+        updates.nameChangeHistory = ((cu && cu.nameChangeHistory) || [])
+          .concat([{ from: (cu && cu.name) || '', to: newName, date: annToday(), by: 'admin' }]).slice(-10);
+      }
+      if (newPw) { updates.passwordPlain = deleteField(); updates.pwHash = await sha256(newPw); }
+      if (!Object.keys(updates).length) { errEl.textContent = '変更がありません'; btn.disabled = false; btn.textContent = '保存'; return; }
+      await updateDoc(doc(db,'users', editingUserId), updates);
+      const user = allUsers.find(u => u.id === editingUserId);
+      if (user) Object.assign(user, updates);
+      renderTable(allUsers); closeEditUser();
+      showToast('✅ ユーザー情報を更新しました');
+    } catch(e) { errEl.textContent = 'エラー: ' + e.message; }
+    btn.disabled = false; btn.textContent = '保存';
+  };
+
+  document.getElementById('editPasswordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.submitEditUser();
+  });
+
+  // ━━━ JSONインポート機能 ━━━
+  let importData = [];
+
+  window.toggleImportPanel = function() {
+    const body  = document.getElementById('importPanelBody');
+    const arrow = document.getElementById('importPanelArrow');
+    const isOpen = body.classList.toggle('open');
+    arrow.style.transform = isOpen ? 'rotate(180deg)' : '';
+  };
+
+  document.getElementById('importFileInput').addEventListener('change', function() {
+    if (this.files[0]) readJsonFile(this.files[0]);
+  });
+
+  const dropZone = document.getElementById('importDropZone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.name.endsWith('.json')) readJsonFile(file);
+    else showToast('⚠ JSONファイルを選択してください');
+  });
+
+  function readJsonFile(file) {
+    const r = new FileReader();
+    r.onload = e => {
+      try { processJsonData(JSON.parse(e.target.result)); }
+      catch(err) { showToast('❌ JSONパースエラー: ' + err.message); }
+    };
+    r.readAsText(file);
+  }
+
+  function processJsonData(json) {
+    const statusEl = document.getElementById('importStatus');
+    statusEl.style.color = 'var(--text-muted)';
+    if (!Array.isArray(json)) { statusEl.textContent = '❌ JSON配列形式である必要があります'; statusEl.style.color = 'var(--ng)'; return; }
+    const errors = [];
+    const valid = json.filter((u, i) => {
+      if (!u.name)     { errors.push(`[${i}] nameが必要`);     return false; }
+      if (!u.username) { errors.push(`[${i}] usernameが必要`); return false; }
+      if (!u.password) { errors.push(`[${i}] passwordが必要`); return false; }
+      return true;
+    });
+    importData = valid;
+    renderImportPreview(valid);
+    const btn = document.getElementById('importStartBtn');
+    btn.disabled = !valid.length; btn.style.opacity = valid.length ? '1' : '0.4';
+    let msg = `✅ ${valid.length}件を読み込みました`;
+    if (errors.length) msg += ` ／ ⚠ ${errors.length}件エラー: ` + errors.slice(0,2).join(', ');
+    statusEl.textContent = msg;
+  }
+
+  function renderImportPreview(users) {
+    const prev = document.getElementById('importPreview');
+    const tb   = document.getElementById('importPreviewBody');
+    if (!users.length) { prev.style.display = 'none'; return; }
+    prev.style.display = 'block';
+    const rLabel = r => ({ admin:'👑 管理者', subadmin:'⭐ サブ管', user:'一般' }[r] || escapeHTML(r || '一般'));
+    const rColor = r => ({ admin:'#ffd700', subadmin:'rgba(255,215,0,.7)', user:'var(--text-muted)' }[r] || 'var(--text-muted)');
+    tb.innerHTML = users.map(u => `
+      <tr>
+        <td>${escapeHTML(u.name)}</td>
+        <td style="color:var(--text-muted)">${escapeHTML(u.realName||'—')}</td>
+        <td style="color:var(--accent2)">${escapeHTML(u.group||'2')}</td>
+        <td style="color:var(--ok)">${escapeHTML(u.username)}</td>
+        <td style="color:#ff9966">••••</td>
+        <td style="color:${rColor(u.role)}">${rLabel(u.role)}</td>
+        <td><span class="badge badge-ok">許可</span></td>
+      </tr>`).join('');
+  }
+
+  window.clearImport = function() {
+    importData = [];
+    document.getElementById('importPreview').style.display = 'none';
+    document.getElementById('importPreviewBody').innerHTML = '';
+    document.getElementById('importStatus').textContent = '';
+    document.getElementById('importStatus').style.color = 'var(--text-muted)';
+    const btn = document.getElementById('importStartBtn');
+    btn.disabled = true; btn.style.opacity = '0.4';
+    document.getElementById('importFileInput').value = '';
+    document.getElementById('importProgress').style.display = 'none';
+    document.getElementById('importProgressBar').style.width = '0%';
+  };
+
+  window.startImport = async function() {
+    if (!importData.length) return;
+    const btn       = document.getElementById('importStartBtn');
+    const statusEl  = document.getElementById('importStatus');
+    const progress  = document.getElementById('importProgress');
+    const bar       = document.getElementById('importProgressBar');
+    const skipExist = document.getElementById('importSkipExisting').checked;
+    btn.disabled = true; btn.textContent = '⏳ 登録中...';
+    progress.style.display = 'block';
+    let existingUsernames = new Set();
+    if (skipExist) {
+      try {
+        const snap = await getDocs(collection(db, 'users'));
+        snap.docs.forEach(d => { if (d.data().username) existingUsernames.add(d.data().username); });
+      } catch(e) {}
+    }
+    let done = 0, skipped = 0, failed = 0;
+    for (let i = 0; i < importData.length; i++) {
+      const u = importData[i];
+      if (skipExist && existingUsernames.has(u.username)) {
+        skipped++; done++;
+        bar.style.width = (done / importData.length * 100) + '%';
+        statusEl.textContent = `処理中 ${done}/${importData.length}... スキップ: ${skipped}`;
+        continue;
+      }
+      try {
+        const pwHash = await sha256(u.password);
+        await addDoc(collection(db, 'users'), {
+          name: u.name, realName: u.realName||'', group: u.group||MY_GROUP,
+          username: u.username, pwHash,
+          status: 'ok', isAdmin: u.role==='admin', isSubAdmin: u.role==='subadmin',
+          akuchat: false, pageMode: 'peji', requireRelogin: false, requirePwChange: false,
+          createdAt: new Date(), importedFrom: 'kanri.json',
+        });
+        done++;
+      } catch(e) { failed++; done++; console.error('登録失敗:', u.name, e); }
+      bar.style.width = (done / importData.length * 100) + '%';
+      statusEl.textContent = `登録中 ${done}/${importData.length}...`;
+    }
+    const registered = done - skipped - failed;
+    statusEl.textContent = `✅ 完了: ${registered}件登録 ／ スキップ ${skipped}件 ／ 失敗 ${failed}件`;
+    statusEl.style.color = failed > 0 ? 'var(--wait)' : 'var(--ok)';
+    showToast(`🚀 インポート完了: ${registered}件登録`, 4000);
+    btn.textContent = '🚀 Firestoreに登録'; btn.disabled = false;
+  };
+
+  // ━━━ チャット管理 ━━━
+  const CHAT_SET = doc(db,'config','chatSettings_2');
+  const NG_DOC = doc(db,'config','ngWords');
+  const KW_DOC = doc(db,'config','keywords_2');
+  let chatSet = {}, ngList = [], kwList = [], chatLog = [];
+  const el = id => document.getElementById(id);
+
+  async function saveChat(ref, data) {
+    try { await setDoc(ref, data, {merge:true}); showToast('✅ 保存しました'); return true; }
+    catch(e) { showToast('保存エラー: ' + e.message, 5000); return false; }
+  }
+
+  const chips = (list, type) => list.map((v,i) =>
+    `<div class="ban-tag">${escapeHTML(v)}<button data-type="${type}" data-i="${i}">×</button></div>`
+  ).join('') || '<span style="font-size:12px;color:var(--text-muted);">なし</span>';
+
+  const chatItem = (title, body, type, i) =>
+    `<div class="annp-item"><div class="annp-item-main">
+      <div class="annp-item-title">${escapeHTML(title)}</div>
+      <div class="annp-item-body">${escapeHTML(body)}</div>
+    </div><button class="btn btn-del" data-type="${type}" data-i="${escapeHTML(i)}" title="削除">🗑</button></div>`;
+
+  function renderChatSet() {
+    el('chatClosedToggle').checked = !!chatSet.closed;
+    el('chatBanTags').innerHTML = chips(chatSet.banned || [], 'ban');
+    el('ngTags').innerHTML = chips(ngList, 'ng');
+  }
+  function renderKw() {
+    el('kwList').innerHTML = kwList.map((k,i) => chatItem(k.key + '（' + (k.name || 'BOT') + '）', k.reply, 'kw', i)).join('');
+  }
+  function renderChatLog() {
+    const q = el('chatSearch').value.trim().toLowerCase();
+    el('chatLog').innerHTML = chatLog
+      .filter(m => ((m.name||'') + ' ' + (m.text||'')).toLowerCase().includes(q))
+      .map(m => chatItem((m.name||'') + '　' + (m.ts ? m.ts.toDate().toLocaleString('ja-JP') : ''), m.text, 'msg', m.id))
+      .join('') || '<div style="font-size:12px;color:var(--text-muted);">メッセージはありません</div>';
+  }
+
+  function askChatDelete(message, action) {
+    pendingDeleteId = null;
+    confirmTitle.textContent = '⚠ チャットを削除しますか？';
+    confirmMsg.textContent = message;
+    confirmOkBtn.textContent = '削除する';
+    confirmCallback = async () => {
+      try { await action(); showToast('🗑 削除しました'); }
+      catch(e) { showToast('削除に失敗しました: ' + e.message, 5000); }
+    };
+    confirmOverlay.classList.add('active');
+  }
+
+  el('chatClosedToggle').addEventListener('change', async e => {
+    if (!await saveChat(CHAT_SET, {closed: e.target.checked})) renderChatSet();
+  });
+
+  function bindAdd(btnId, inputId, getList, ref, field) {
+    el(btnId).addEventListener('click', async () => {
+      const v = el(inputId).value.trim();
+      if (!v || getList().includes(v)) return;
+      if (await saveChat(ref, {[field]: [...getList(), v]})) el(inputId).value = '';
+    });
+  }
+  bindAdd('chatBanAdd', 'chatBanInput', () => chatSet.banned || [], CHAT_SET, 'banned');
+  bindAdd('ngAdd', 'ngInput', () => ngList, NG_DOC, 'words');
+
+  el('kwAdd').addEventListener('click', async () => {
+    const key = el('kwKey').value.trim(), reply = el('kwReply').value.trim(), name = el('kwName').value.trim();
+    if (!key || !reply) { showToast('⚠ キーワードと返信内容を入力してください'); return; }
+    const list = kwList.filter(k => k.key.toLowerCase() !== key.toLowerCase()).concat({key, reply, name});
+    if (await saveChat(KW_DOC, {list})) { el('kwKey').value = ''; el('kwReply').value = ''; }
+  });
+
+  el('chatPanel').addEventListener('click', e => {
+    const b = e.target.closest('button[data-type]'); if (!b) return;
+    const {type, i} = b.dataset;
+    if (type === 'ban') saveChat(CHAT_SET, {banned: chatSet.banned.filter((_,n) => n != i)});
+    if (type === 'ng') saveChat(NG_DOC, {words: ngList.filter((_,n) => n != i)});
+    if (type === 'kw') saveChat(KW_DOC, {list: kwList.filter((_,n) => n != i)});
+    if (type === 'msg') askChatDelete('このメッセージを完全に削除します。', () => deleteDoc(doc(db,'chat_2',i)));
+  });
+
+  el('chatDeleteAll').addEventListener('click', () => {
+    askChatDelete('全体チャットのメッセージをすべて削除します。元に戻せません。', async () => {
+      const snap = await getDocs(collection(db,'chat_2'));
+      for (let n = 0; n < snap.docs.length; n += 400) {
+        const batch = writeBatch(db);
+        snap.docs.slice(n, n + 400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+    });
+  });
+  el('chatSearch').addEventListener('input', renderChatLog);
+
+  const chatErr = e => showToast('チャット取得エラー: ' + e.message, 5000);
+  function subscribeChat() {
+  onSnapshot(CHAT_SET, s => { chatSet = s.data() || {}; renderChatSet(); }, chatErr);
+  onSnapshot(NG_DOC, s => { ngList = s.data()?.words || []; renderChatSet(); }, chatErr);
+  onSnapshot(KW_DOC, s => { kwList = s.data()?.list || []; renderKw(); }, chatErr);
+  onSnapshot(query(collection(db,'chat_2'), orderBy('ts','desc'), limit(100)), s => {
+    chatLog = s.docs.map(d => ({id:d.id, ...d.data()}));
+    renderChatLog();
+  }, chatErr);
+  }
+
+  /* 重複のため無効化
+  const CHAT_SET = doc(db,'config','chatSettings_2');
+  const NG_DOC = doc(db,'config','ngWords');
+  const KW_DOC = doc(db,'config','keywords_2');
+  let chatSet = {}, ngList = [], kwList = [], chatLog = [];
+  const el = id => document.getElementById(id);
+
+  async function saveChat(ref, data) {
+    try { await setDoc(ref, data, {merge:true}); showToast('✅ 保存しました'); return true; }
+    catch(e) { showToast('保存エラー: ' + e.message, 5000); return false; }
+  }
+
+  const chips = (list, type) => list.map((v,i) =>
+    `<div class="ban-tag">${escapeHTML(v)}<button data-type="${type}" data-i="${i}">×</button></div>`
+  ).join('') || '<span style="font-size:12px;color:var(--text-muted);">なし</span>';
+
+  const chatItem = (title, body, type, i) =>
+    `<div class="annp-item"><div class="annp-item-main">
+      <div class="annp-item-title">${escapeHTML(title)}</div>
+      <div class="annp-item-body">${escapeHTML(body)}</div>
+    </div><button class="btn btn-del" data-type="${type}" data-i="${escapeHTML(i)}" title="削除">🗑</button></div>`;
+
+  function renderChatSet() {
+    el('chatClosedToggle').checked = !!chatSet.closed;
+    el('chatBanTags').innerHTML = chips(chatSet.banned || [], 'ban');
+    el('ngTags').innerHTML = chips(ngList, 'ng');
+  }
+  function renderKw() {
+    el('kwList').innerHTML = kwList.map((k,i) => chatItem(k.key + '（' + (k.name || 'BOT') + '）', k.reply, 'kw', i)).join('');
+  }
+  function renderChatLog() {
+    const q = el('chatSearch').value.trim().toLowerCase();
+    el('chatLog').innerHTML = chatLog
+      .filter(m => ((m.name||'') + ' ' + (m.text||'')).toLowerCase().includes(q))
+      .map(m => chatItem((m.name||'') + '　' + (m.ts ? m.ts.toDate().toLocaleString('ja-JP') : ''), m.text, 'msg', m.id))
+      .join('') || '<div style="font-size:12px;color:var(--text-muted);">メッセージはありません</div>';
+  }
+
+  function askChatDelete(message, action) {
+    pendingDeleteId = null;
+    confirmTitle.textContent = '⚠ チャットを削除しますか？';
+    confirmMsg.textContent = message;
+    confirmOkBtn.textContent = '削除する';
+    confirmCallback = async () => {
+      try { await action(); showToast('🗑 削除しました'); }
+      catch(e) { showToast('削除に失敗しました: ' + e.message, 5000); }
+    };
+    confirmOverlay.classList.add('active');
+  }
+
+  el('chatClosedToggle').addEventListener('change', async e => {
+    if (!await saveChat(CHAT_SET, {closed: e.target.checked})) renderChatSet();
+  });
+
+  function bindAdd(btnId, inputId, getList, ref, field) {
+    el(btnId).addEventListener('click', async () => {
+      const v = el(inputId).value.trim();
+      if (!v || getList().includes(v)) return;
+      if (await saveChat(ref, {[field]: [...getList(), v]})) el(inputId).value = '';
+    });
+  }
+  bindAdd('chatBanAdd', 'chatBanInput', () => chatSet.banned || [], CHAT_SET, 'banned');
+  bindAdd('ngAdd', 'ngInput', () => ngList, NG_DOC, 'words');
+
+  el('kwAdd').addEventListener('click', async () => {
+    const key = el('kwKey').value.trim(), reply = el('kwReply').value.trim(), name = el('kwName').value.trim();
+    if (!key || !reply) { showToast('⚠ キーワードと返信内容を入力してください'); return; }
+    const list = kwList.filter(k => k.key.toLowerCase() !== key.toLowerCase()).concat({key, reply, name});
+    if (await saveChat(KW_DOC, {list})) { el('kwKey').value = ''; el('kwReply').value = ''; }
+  });
+
+  el('chatPanel').addEventListener('click', e => {
+    const b = e.target.closest('button[data-type]'); if (!b) return;
+    const {type, i} = b.dataset;
+    if (type === 'ban') saveChat(CHAT_SET, {banned: chatSet.banned.filter((_,n) => n != i)});
+    if (type === 'ng') saveChat(NG_DOC, {words: ngList.filter((_,n) => n != i)});
+    if (type === 'kw') saveChat(KW_DOC, {list: kwList.filter((_,n) => n != i)});
+    if (type === 'msg') askChatDelete('このメッセージを完全に削除します。', () => deleteDoc(doc(db,'chat_2',i)));
+  });
+
+  el('chatDeleteAll').addEventListener('click', () => {
+    askChatDelete('全体チャットのメッセージをすべて削除します。元に戻せません。', async () => {
+      const snap = await getDocs(collection(db,'chat_2'));
+      for (let n = 0; n < snap.docs.length; n += 400) {
+        const batch = writeBatch(db);
+        snap.docs.slice(n, n + 400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+    });
+  });
+  el('chatSearch').addEventListener('input', renderChatLog);
+
+  const chatErr = e => showToast('チャット取得エラー: ' + e.message, 5000);
+  onSnapshot(CHAT_SET, s => { chatSet = s.data() || {}; renderChatSet(); }, chatErr);
+  onSnapshot(NG_DOC, s => { ngList = s.data()?.words || []; renderChatSet(); }, chatErr);
+  onSnapshot(KW_DOC, s => { kwList = s.data()?.list || []; renderKw(); }, chatErr);
+  onSnapshot(query(collection(db,'chat_2'), orderBy('ts','desc'), limit(100)), s => {
+    chatLog = s.docs.map(d => ({id:d.id, ...d.data()}));
+    renderChatLog();
+  }, chatErr);
+  */
+
+  // ━━━ 起動（管理者ログイン後のみ） ━━━
+  const auth = getAuth(app);
+  let started = false;
+  el('authForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    el('authErr').textContent = '';
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+      await signInWithEmailAndPassword(auth, el('authUser').value.trim() + '@portal.example.com', el('authPass').value);
+      el('authPass').value = '';
+    } catch (err) { el('authErr').textContent = 'ログインできませんでした（' + err.code + '）'; }
+  });
+  el('logoutBtn').addEventListener('click', async () => { await signOut(auth); location.reload(); });
+  onAuthStateChanged(auth, async u => {
+    if (!u || started) return;
+    try {
+      if (!(await getDoc(doc(db,'admins',u.uid))).exists()) {
+        await signOut(auth);
+        el('authErr').textContent = '管理者権限がありません';
+        return;
+      }
+    } catch (err) { el('authErr').textContent = '権限を確認できません: ' + err.code; return; }
+    started = true;
+    el('authGate').style.display = 'none';
+    loadPublicMode(); subscribeUsers(); subscribePresence(); loadBanList();
+    resetAnnForm(); subscribeAnnouncements(); subscribeChat();
+  });
+</script>
+</body>
+</html>

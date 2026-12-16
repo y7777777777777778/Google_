@@ -1,0 +1,271 @@
+<!-- グループ2用 kanri2_lite.html（簡易版） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!--GAS_SHIM-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理画面 簡易版</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0f1117; --surface:#1a1d27; --surface2:#22263a; --border:#2e3354;
+    --text:#e8eaf6; --text-muted:#8b92b8; --ok:#00e676; --wait:#ffb300;
+    --ng:#ff5252; --accent:#5c6bc0; --accent2:#7986cb;
+  }
+  body { background:var(--bg); color:var(--text); font-family:'Courier New','Consolas',monospace; min-height:100vh; padding-bottom:40px; }
+  header { background:var(--surface); border-bottom:1px solid var(--border); padding:0 32px; height:60px; display:flex; align-items:center; }
+  header h1 { font-size:16px; letter-spacing:.08em; }
+  header small { margin-left:12px; font-size:12px; color:var(--text-muted); }
+  .stats { display:flex; gap:16px; padding:20px 32px; flex-wrap:wrap; }
+  .stat { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 24px; min-width:130px; }
+  .stat b { display:block; font-size:28px; }
+  .stat span { font-size:11px; color:var(--text-muted); letter-spacing:.1em; }
+  .stat.total b { color:var(--accent2); }
+  .stat.online b { color:#00e5ff; }
+  .stat.wait b { color:var(--wait); }
+  .panel { margin:0 32px 20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+  .panel h2 { font-size:14px; margin-bottom:10px; }
+  textarea { width:100%; min-height:80px; resize:vertical; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-family:inherit; font-size:13px; outline:none; }
+  textarea:focus { border-color:var(--accent2); }
+  .row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  .btn { padding:7px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; border:1px solid var(--border); background:var(--surface2); color:var(--text); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .btn-main { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn-ok { background:rgba(0,230,118,.12); border-color:rgba(0,230,118,.35); color:var(--ok); }
+  .btn-ng { background:rgba(255,82,82,.10); border-color:rgba(255,82,82,.35); color:var(--ng); }
+  #currentAnn { font-size:12px; color:var(--text-muted); margin-top:10px; white-space:pre-wrap; }
+  .table-wrap { margin:0 32px; background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead tr { background:var(--surface2); }
+  th { padding:12px 14px; text-align:left; font-size:10px; letter-spacing:.1em; color:var(--text-muted); text-transform:uppercase; }
+  td { padding:12px 14px; border-top:1px solid var(--border); vertical-align:middle; }
+  tr:hover td { background:var(--surface2); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+  .badge-ok { background:rgba(0,230,118,.12); color:var(--ok); }
+  .badge-wait { background:rgba(255,179,0,.12); color:var(--wait); }
+  .badge-ng { background:rgba(255,82,82,.12); color:var(--ng); }
+  .on { color:var(--ok); font-weight:700; font-size:12px; }
+  .off { color:var(--text-muted); font-size:12px; }
+  .empty { text-align:center; padding:40px; color:var(--text-muted); }
+  .memo-input { width:100%; min-width:140px; background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 8px; font-family:inherit; font-size:12px; outline:none; }
+  .memo-input:focus { border-color:var(--accent2); }
+  #toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(16px); background:var(--surface2); border:1px solid var(--border); padding:12px 24px; border-radius:8px; font-size:13px; opacity:0; transition:.25s; pointer-events:none; z-index:100; }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (max-width:600px) {
+    header, .stats { padding-left:16px; padding-right:16px; }
+    .panel, .table-wrap { margin-left:16px; margin-right:16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="authGate" style="position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center">
+<form id="authForm" style="display:flex;flex-direction:column;gap:10px;width:min(320px,90vw)">
+<b>管理者ログイン</b>
+<input id="authUser" placeholder="ユーザー名" autocomplete="username" autocapitalize="none" required style="padding:10px">
+<input id="authPass" type="password" placeholder="パスワード" autocomplete="current-password" required style="padding:10px">
+<button class="btn btn-main">ログイン</button>
+<div id="authErr" style="color:var(--ng);font-size:12px"></div>
+</form></div>
+<header><h1>ADMIN LITE</h1><small>グループ1〜5 簡易管理</small><button class="btn" id="logoutBtn" style="margin-left:auto">ログアウト</button></header>
+
+<div class="stats">
+  <div class="stat total"><b id="countTotal">-</b><span>現在のユーザー数</span></div>
+  <div class="stat online"><b id="countOnline">-</b><span>🟢 オンライン数</span></div>
+  <div class="stat wait"><b id="countWait">-</b><span>許可待ち</span></div>
+</div>
+
+<div class="panel">
+  <h2>📢 お知らせ発信</h2>
+  <textarea id="annText" maxlength="500" placeholder="全ユーザーに送るお知らせを入力..."></textarea>
+  <div class="row">
+    <button class="btn btn-main" id="annSendBtn">発信する</button>
+    <button class="btn btn-ng" id="annClearBtn">お知らせを取り下げ</button>
+  </div>
+  <div id="currentAnn">現在のお知らせ: 読み込み中...</div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>表示名</th><th>Status</th><th>オンライン</th><th>メモ</th><th>操作</th></tr>
+    </thead>
+    <tbody id="userTableBody">
+      <tr><td colspan="5" class="empty">読み込み中...</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+  import { getFirestore, collection, doc, updateDoc, query, where, setDoc, onSnapshot }
+    from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence }
+    from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+  import { getDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey:            "AIzaSyDmv5WbPp6298HNLSOa6h0AMuieM0H6l1s",
+    authDomain:        "fir-66339.firebaseapp.com",
+    projectId:         "fir-66339",
+    storageBucket:     "fir-66339.firebasestorage.app",
+    messagingSenderId: "876017617963",
+    appId:             "1:876017617963:web:5ba304f8f6e0d9dff0ae6e"
+  };
+
+  const db = getFirestore(initializeApp(firebaseConfig));
+  const ONLINE_MS = 5 * 60 * 1000;
+
+  const tbody = document.getElementById('userTableBody');
+  const toast = document.getElementById('toast');
+  let allUsers = [];
+
+  function showToast(msg, ms = 2500) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), ms);
+  }
+
+  function escapeHTML(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function lastSeenMs(v) {
+    if (!v) return null;
+    const t = v.toDate ? v.toDate().getTime() : new Date(v).getTime();
+    return isNaN(t) ? null : t;
+  }
+  function isOnline(v) {
+    const t = lastSeenMs(v);
+    return t !== null && Date.now() - t < ONLINE_MS;
+  }
+
+  function badge(status) {
+    const m = { ok:['badge-ok','許可'], wait:['badge-wait','待機中'], ng:['badge-ng','拒否'] }[status] || ['', escapeHTML(status || '-')];
+    return `<span class="badge ${m[0]}">${m[1]}</span>`;
+  }
+
+  function render() {
+    const waits = allUsers.filter(u => u.status === 'wait').length;
+    document.getElementById('countTotal').textContent  = allUsers.length;
+    document.getElementById('countOnline').textContent = allUsers.filter(u => isOnline(u.lastSeen)).length;
+    document.getElementById('countWait').textContent   = waits;
+
+    // メモ入力中は表の再描画をしない（入力が消えるのを防ぐ）
+    const ae = document.activeElement;
+    if (ae && ae.classList && ae.classList.contains('memo-input')) return;
+
+    if (!allUsers.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="empty">ユーザーがいません</td></tr>';
+      return;
+    }
+    // 待機中を先頭に
+    const order = { wait: 0, ng: 1, ok: 2 };
+    const sorted = [...allUsers].sort((a, b) => (order[a.status] ?? 3) - (order[b.status] ?? 3));
+
+    tbody.innerHTML = sorted.map(u => `
+      <tr>
+        <td>${escapeHTML(u.name)}</td>
+        <td>${badge(u.status)}</td>
+        <td>${isOnline(u.lastSeen) ? '<span class="on">● オンライン</span>' : '<span class="off">オフライン</span>'}</td>
+        <td><input class="memo-input" maxlength="200" placeholder="メモ..." value="${escapeHTML(u.memo)}"
+          data-id="${escapeHTML(u.id)}" onchange="saveMemo(this.dataset.id, this.value)"
+          onkeydown="if(event.key==='Enter')this.blur()"></td>
+        <td>
+          <button class="btn btn-ok" data-id="${escapeHTML(u.id)}" onclick="setStatus(this.dataset.id,'ok')" ${u.status === 'ok' ? 'disabled' : ''}>✓ 許可</button>
+          <button class="btn btn-ng" data-id="${escapeHTML(u.id)}" onclick="setStatus(this.dataset.id,'ng')" ${u.status === 'ng' ? 'disabled' : ''}>✕ 拒否</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  window.setStatus = async function(id, status) {
+    const u = allUsers.find(x => x.id === id);
+    try {
+      await updateDoc(doc(db, 'users', id), { status });
+      showToast(status === 'ok' ? `✅ 「${u ? u.name : ''}」を許可しました` : `🚫 「${u ? u.name : ''}」を拒否しました`);
+    } catch (e) { showToast('更新に失敗しました: ' + e.message, 4000); }
+  };
+
+  window.saveMemo = async function(id, value) {
+    const memo = String(value || '').trim();
+    try {
+      await updateDoc(doc(db, 'users', id), { memo });
+      const u = allUsers.find(x => x.id === id);
+      if (u) u.memo = memo;
+      showToast('📝 メモを保存しました', 1500);
+    } catch (e) { showToast('メモの保存に失敗しました: ' + e.message, 4000); }
+  };
+
+  // ユーザー購読（リアルタイム）グループ1〜5（文字列・数値どちらの保存にも対応）
+  function startUsers() {
+  onSnapshot(query(collection(db, 'users'), where('group', 'in', ['1', '2', '3', '4', '5', 1, 2, 3, 4, 5])), snap => {
+    allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, e => {
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">⚠ 取得失敗: ${escapeHTML(e.message)}</td></tr>`;
+  });
+  }
+
+  // オンライン判定の再計算（30秒ごと）
+  setInterval(() => { if (allUsers.length) render(); }, 30000);
+
+  // ━━━ お知らせ ━━━
+  // config/announcement に { text, active, seq, createdAt } を保存
+  // 受信側は同ドキュメントを購読し、seq が変わったら表示する想定
+  const annRef = doc(db, 'config', 'announcement');
+  let annSeq = 0;
+
+  function startAnn() {
+  onSnapshot(annRef, snap => {
+    const el = document.getElementById('currentAnn');
+    if (snap.exists() && snap.data().active && snap.data().text) {
+      annSeq = snap.data().seq || 0;
+      el.textContent = '現在のお知らせ:\n' + snap.data().text;
+    } else {
+      if (snap.exists()) annSeq = snap.data().seq || 0;
+      el.textContent = '現在のお知らせ: なし';
+    }
+  });
+  }
+
+  document.getElementById('annSendBtn').addEventListener('click', async () => {
+    const text = document.getElementById('annText').value.trim();
+    if (!text) { showToast('お知らせ内容を入力してください'); return; }
+    try {
+      await setDoc(annRef, { text, active: true, seq: annSeq + 1, createdAt: new Date() });
+      document.getElementById('annText').value = '';
+      showToast('📢 お知らせを発信しました');
+    } catch (e) { showToast('発信失敗: ' + e.message, 4000); }
+  });
+
+  document.getElementById('annClearBtn').addEventListener('click', async () => {
+    try {
+      await setDoc(annRef, { text: '', active: false, seq: annSeq + 1, createdAt: new Date() });
+      showToast('お知らせを取り下げました');
+    } catch (e) { showToast('失敗: ' + e.message, 4000); }
+  });
+  const auth = getAuth();
+  const $ = id => document.getElementById(id);
+  let started = false;
+  $('authForm').onsubmit = async e => {
+    e.preventDefault(); $('authErr').textContent = '';
+    try {
+      await setPersistence(auth, browserSessionPersistence);
+      await signInWithEmailAndPassword(auth, $('authUser').value.trim() + '@portal.example.com', $('authPass').value);
+    } catch (er) { $('authErr').textContent = 'ログインできません（' + er.code + '）'; }
+  };
+  $('logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
+  onAuthStateChanged(auth, async u => {
+    if (!u || started) return;
+    try {
+      if (!(await getDoc(doc(db, 'admins', u.uid))).exists()) { await signOut(auth); $('authErr').textContent = '管理者権限がありません'; return; }
+    } catch (er) { $('authErr').textContent = '権限を確認できません：' + er.code; return; }
+    started = true; $('authGate').remove(); startUsers(); startAnn();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameMenu</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font-family: system-ui, sans-serif; background: #f3f4f8; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 12px 14px; }
+  nav a {
+    padding: 9px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px;
+    color: #333a56; background: #fff; box-shadow: 0 3px 0 #c9cde0;
+    transition: transform .1s, box-shadow .1s, background .15s;
+  }
+  nav a:hover { background: #eef0ff; transform: translateY(-1px); box-shadow: 0 4px 0 #c9cde0; }
+  nav a:active { transform: translateY(3px); box-shadow: 0 0 0 #c9cde0; }
+  nav a:focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+  nav a[aria-current] { color: #fff; background: #4f5bd5; box-shadow: 0 3px 0 #333c9e; }
+  iframe { flex: 1; min-height: 0; margin: 0 12px 12px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 10px #0001; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="games/block.html" target="screen">ブロックブラスト風</a>
+  <a href="games/tetorisunew.html" target="screen">テトリス</a>
+  <a href="games/game.html" target="screen">横スクロールアスレチック</a>
+  <a href="games/ru.html" target="screen">ルーレットパーティー</a>
+  <a href="games/ruc.html" target="screen">ルーレットパーティーチート版</a>
+</nav>
+<iframe name="screen" title="ゲーム画面" allowfullscreen></iframe>
+<script>
+  // 選んだボタンに色を付ける
+  const links = document.querySelectorAll('nav a');
+  links.forEach(a => a.addEventListener('click', () => {
+    links.forEach(x => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'page');
+  }));
+</script>
+</body>
+</html>

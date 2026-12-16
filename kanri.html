@@ -1905,7 +1905,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   onAuthStateChanged(auth, async u => {
     if (!u || started) return;
     try {
-      if (!(await getDoc(doc(db,'admins',u.uid))).exists()) {
+      if ((await getDoc(doc(db,'admins',u.uid))).data()?.role !== 'owner') {
         await signOut(auth);
         el('authErr').textContent = '管理者権限がありません';
         return;

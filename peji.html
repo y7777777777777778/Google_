@@ -1,0 +1,2492 @@
+<!-- URL変更必要！ --!>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+var LOGIN_URL = 'https://example.com/login';
+(function(){
+  var name = null;
+  try { name = localStorage.getItem('au2_username'); } catch(e) {}
+  if (!name) location.replace(LOGIN_URL);
+})();
+</script>
+<!--GAS_SHIM-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Secret</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #000;
+  --bg2:       #1C1C1E;
+  --bg3:       #2C2C2E;
+  --bg4:       #3A3A3C;
+  --sep:       rgba(84,84,88,.65);
+  --sep2:      rgba(84,84,88,.35);
+  --fill:      rgba(120,120,128,.2);
+  --fill2:     rgba(120,120,128,.16);
+  --fill3:     rgba(120,120,128,.12);
+  --t1:        #fff;
+  --t2:        rgba(235,235,245,.6);
+  --t3:        rgba(235,235,245,.3);
+  --t4:        rgba(235,235,245,.16);
+  --blue:      #0A84FF;
+  --blue-l:    #409CFF;
+  --green:     #30D158;
+  --red:       #FF453A;
+  --orange:    #FF9F0A;
+  --purple:    #BF5AF2;
+  --teal:      #5AC8FA;
+  --indigo:    #5E5CE6;
+  --pink:      #FF375F;
+  --yellow:    #FFD60A;
+  --glass:     rgba(28,28,30,.88);
+  --glass2:    rgba(44,44,46,.9);
+  --blur:      blur(32px) saturate(180%);
+  --r1: 8px; --r2: 12px; --r3: 16px; --r4: 20px; --r5: 26px;
+  --tabH:   38px;
+  --ubarH:  44px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Figtree',-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--t1);
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;
+  user-select:none;
+}
+input{-webkit-user-select:text;user-select:text;}
+
+.wall{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 120% 65% at 10% -10%, #0d2550 0%, transparent 55%),
+    radial-gradient(ellipse  70% 70% at 95%  20%, #0a1e42 0%, transparent 50%),
+    radial-gradient(ellipse  90% 50% at 50% 110%, #090f22 0%, transparent 55%),
+    radial-gradient(ellipse  55% 45% at 75%  75%, #120828 0%, transparent 50%),
+    #03060f;
+  animation: wallDrift 25s ease-in-out infinite alternate;
+}
+@keyframes wallDrift{
+  0%{filter:hue-rotate(0deg) brightness(1);}
+  50%{filter:hue-rotate(10deg) brightness(1.05);}
+  100%{filter:hue-rotate(-5deg) brightness(.96);}
+}
+.wall::after{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  background-size:180px;opacity:.6;
+}
+
+svg.sprite-defs{display:none;}
+
+#tabBar{
+  position:relative;z-index:60;
+  height:var(--tabH);
+  background:var(--glass);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border-bottom:1px solid var(--sep);
+  display:flex;align-items:center;
+  padding:4px 10px;gap:3px;flex-shrink:0;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;
+  transition:height .25s cubic-bezier(.4,0,.2,1), opacity .25s;
+}
+#tabBar::-webkit-scrollbar{display:none;}
+
+body.fullscreen #tabBar,
+body.fullscreen #uBar {
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+  border: none;
+  padding: 0;
+}
+body.fullscreen #uBar {
+  transition: height .25s cubic-bezier(.4,0,.2,1), opacity .25s;
+}
+
+#fullscreenBtn {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom,0px));
+  left: 14px;
+  z-index: 300;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: .5px solid rgba(255,255,255,.18);
+  background: rgba(28,28,30,.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--t2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s, transform .15s, opacity .2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.5);
+  opacity: .55;
+}
+#fullscreenBtn:hover {
+  background: rgba(44,44,46,.95);
+  color: var(--t1);
+  opacity: 1;
+  transform: scale(1.08);
+}
+body.fullscreen #fullscreenBtn {
+  opacity: .35;
+  bottom: calc(10px + env(safe-area-inset-bottom,0px));
+  left: 10px;
+}
+body.fullscreen #fullscreenBtn:hover {
+  opacity: 1;
+}
+
+#dynTabs{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:3px;
+  flex-shrink:0;
+}
+
+.tab{
+  display:flex;align-items:center;gap:5px;
+  height:26px;padding:0 10px;
+  border-radius:var(--r1);border:none;
+  background:transparent;color:var(--t3);
+  font-size:12px;font-weight:500;font-family:inherit;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  max-width:160px;min-width:56px;
+  transition:background .14s,color .14s;letter-spacing:-.01em;
+}
+.tab:hover{background:var(--fill2);color:var(--t2);}
+.tab.active{
+  background:var(--bg3);color:var(--t1);
+  box-shadow:0 1px 4px rgba(0,0,0,.45),0 0 0 .5px var(--sep);
+}
+.tab-fav{width:13px;height:13px;flex-shrink:0;opacity:.65;}
+.tab.active .tab-fav{opacity:1;}
+.tab-lbl{overflow:hidden;text-overflow:ellipsis;flex:1;}
+.tab-x{
+  width:15px;height:15px;border-radius:50%;
+  background:none;border:none;
+  color:var(--t4);font-size:10px;line-height:1;
+  cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:0;font-family:inherit;
+  transition:background .1s,color .1s;
+}
+.tab-x:hover{background:var(--fill);color:var(--t2);}
+.tab-home{background:rgba(10,132,255,.15);}
+.tab-home.active{
+  background:rgba(10,132,255,.2);
+  box-shadow:0 1px 4px rgba(0,0,0,.4),0 0 0 .5px rgba(10,132,255,.38);
+}
+.tab-div{width:.5px;height:16px;background:var(--sep2);flex-shrink:0;}
+
+#newTabBtn{
+  width:26px;height:26px;border-radius:var(--r1);
+  border:none;background:none;
+  color:var(--t3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-family:inherit;
+  transition:background .12s,color .12s;
+}
+#newTabBtn:hover{background:var(--fill2);color:var(--t1);}
+
+#tabRight{
+  margin-left:auto;
+  display:flex;align-items:center;gap:6px;
+  padding:0 8px 0 10px;
+  height:100%;
+  border-left:.5px solid var(--sep2);
+  flex-shrink:0;
+}
+
+#tickerWrap{
+  width:160px;height:26px;
+  border:.5px solid rgba(10,132,255,.25);
+  border-radius:var(--r1);
+  background:rgba(10,132,255,.06);
+  overflow:hidden;position:relative;
+  cursor:pointer;flex-shrink:0;
+}
+#tickerDot{
+  position:absolute;left:7px;top:50%;
+  transform:translateY(-50%);
+  width:5px;height:5px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 5px var(--green);
+  animation:onlinePulse 2s ease infinite;z-index:1;
+}
+#tickerInner{
+  position:absolute;left:18px;right:0;top:0;bottom:0;
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+
+#chatOpenBtn{
+  height:26px;padding:0 10px;border-radius:var(--r1);
+  border:.5px solid rgba(10,132,255,.3);
+  background:rgba(10,132,255,.12);
+  color:var(--blue-l);cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+  flex-shrink:0;font-family:inherit;font-size:11px;font-weight:600;
+  letter-spacing:.03em;
+  transition:background .12s;
+  position:relative;
+}
+#chatOpenBtn:hover{background:rgba(10,132,255,.25);}
+
+#chatUnread{
+  position:absolute;top:-5px;right:-5px;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--red);color:#fff;
+  font-size:9px;display:none;
+  align-items:center;justify-content:center;
+  font-family:inherit;font-weight:700;
+}
+#chatUnread.show{display:flex;}
+
+#onlineCount{
+  display:flex;align-items:center;gap:4px;
+  padding:0 8px;height:26px;
+  background:rgba(48,209,88,.08);
+  border:.5px solid rgba(48,209,88,.22);
+  border-radius:13px;
+  flex-shrink:0;
+}
+
+#uBar{
+  position:relative;z-index:59;
+  height:var(--ubarH);
+  background:var(--glass);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border-bottom:1px solid var(--sep);
+  display:flex;align-items:center;
+  padding:0 10px;gap:5px;flex-shrink:0;
+  transition:height .25s cubic-bezier(.4,0,.2,1), opacity .25s;
+}
+.ubtn{
+  width:30px;height:30px;border-radius:var(--r1);
+  border:none;background:none;
+  color:var(--t3);font-size:18px;font-weight:300;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-family:inherit;line-height:1;
+  transition:background .1s,color .1s;
+}
+.ubtn:hover:not(:disabled){background:var(--fill2);color:var(--t1);}
+.ubtn:disabled{opacity:.22;cursor:default;}
+.ucapsule{
+  flex:1;height:30px;
+  background:var(--fill);
+  border:.5px solid var(--sep2);
+  border-radius:var(--r1);
+  display:flex;align-items:center;gap:5px;
+  padding:0 10px;overflow:hidden;
+}
+.ulock{flex-shrink:0;opacity:.45;}
+.udomain{
+  font-size:12.5px;font-weight:500;
+  color:var(--t2);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  flex:1;text-align:center;letter-spacing:-.01em;
+}
+.ubtn-close{
+  width:30px;height:30px;border-radius:var(--r1);
+  border:none;background:none;
+  color:rgba(255,69,58,.65);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-family:inherit;
+  transition:background .1s,color .1s;
+}
+.ubtn-close:hover{background:rgba(255,69,58,.12);color:var(--red);}
+
+#content{
+  position:relative;z-index:10;
+  flex:1;overflow:hidden;
+}
+.tview{
+  position:absolute;inset:0;
+  display:none;flex-direction:column;overflow:hidden;
+}
+.tview.active{display:flex;}
+
+#homeV{
+  overflow-y:auto;
+  padding-bottom:20px;
+  scrollbar-width:none;
+}
+#homeV::-webkit-scrollbar{display:none;}
+
+.clock-wrap{
+  text-align:center;
+  padding:44px 0 28px;
+  animation:slideUp .7s cubic-bezier(.22,1,.36,1) both;
+}
+.clock-hm{
+  font-size:82px;
+  font-weight:200;
+  letter-spacing:-5px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  color:var(--t1);
+  text-shadow:0 0 60px rgba(10,132,255,.35);
+}
+.clock-dt{
+  font-size:15px;font-weight:400;
+  color:var(--t2);margin-top:9px;letter-spacing:.01em;
+}
+
+.apps-section{
+  padding:0 18px;
+  animation:slideUp .65s .14s cubic-bezier(.22,1,.36,1) both;
+}
+.apps-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-right:2px;}
+.apps-head .apps-label{margin-bottom:0;}
+.mode-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;outline:none;}
+.mode-switch:focus-visible .ms-track{box-shadow:0 0 0 3px rgba(10,132,255,.35);}
+.ms-lbl{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.02em;transition:color .15s;}
+.ms-lbl.active{color:var(--blue-l);}
+.ms-track{position:relative;width:36px;height:21px;border-radius:11px;background:var(--fill);border:.5px solid var(--sep);transition:background .18s,border-color .18s;flex-shrink:0;}
+.ms-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);transition:transform .18s cubic-bezier(.34,1.3,.64,1);}
+.mode-switch.on .ms-track{background:rgba(10,132,255,.55);border-color:rgba(64,156,255,.6);}
+.mode-switch.on .ms-knob{transform:translateX(15px);}
+.apps-label{
+  font-size:11px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--t3);
+  margin-bottom:14px;padding-left:2px;
+}
+.app-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:22px 8px;
+}
+.app-item{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.app-shell{
+  width:62px;height:62px;
+  border-radius:14.4px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1),filter .14s;
+  box-shadow:
+    0 3px 10px rgba(0,0,0,.55),
+    0 .5px 0 rgba(255,255,255,.09) inset,
+    0 -1px 0 rgba(0,0,0,.25) inset;
+  overflow:hidden;
+}
+.app-shell::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(155deg,
+    rgba(255,255,255,.24) 0%,
+    rgba(255,255,255,.07) 35%,
+    transparent 65%);
+  z-index:1;pointer-events:none;
+  border-radius:inherit;
+}
+.app-item:active .app-shell{transform:scale(.84);filter:brightness(.77);}
+.app-symbol{position:relative;z-index:2;}
+.app-lbl{
+  font-size:11px;font-weight:400;
+  color:var(--t1);text-align:center;line-height:1.25;
+  text-shadow:0 1px 5px rgba(0,0,0,.65);
+  max-width:66px;
+}
+
+.sk-blue    {background:linear-gradient(155deg,#2090ff 0%,#0055d4 100%);}
+.sk-green   {background:linear-gradient(155deg,#3dde62 0%,#1aab3c 100%);}
+.sk-orange  {background:linear-gradient(155deg,#ffb530 0%,#d07200 100%);}
+.sk-red     {background:linear-gradient(155deg,#ff6158 0%,#c81e16 100%);}
+.sk-purple  {background:linear-gradient(155deg,#ce72f5 0%,#8c1fda 100%);}
+.sk-teal    {background:linear-gradient(155deg,#72d8ff 0%,#1090cc 100%);}
+.sk-indigo  {background:linear-gradient(155deg,#807efc 0%,#3532c6 100%);}
+.sk-slate   {background:linear-gradient(155deg,#6e6e73 0%,#2c2c2e 100%);}
+.sk-gold    {background:linear-gradient(155deg,#ffe44e 0%,#b88600 100%);}
+.sk-cobalt  {background:linear-gradient(155deg,#1a70ff 0%,#003db5 100%);}
+.sk-graphite{background:linear-gradient(155deg,#58585a 0%,#1c1c1e 100%);}
+.sk-wine    {background:linear-gradient(155deg,#ff3c5e 0%,#a0102c 100%);}
+
+.app-item[data-groups]{display:none;}
+.app-item[data-groups].grp-ok{display:flex;}
+.iframe-v{flex:1;}
+.iframe-v iframe{width:100%;height:100%;border:none;display:block;background:#fff;}
+
+/* ───── 広告 ───── */
+.ad-slot{
+  margin:32px auto 0;
+  max-width:100%;
+  display:flex;justify-content:center;
+  overflow:hidden;
+}
+.ad-slot > *{max-width:100%;}
+
+#chatPopup{
+  position:fixed;
+  bottom:calc(62px + env(safe-area-inset-bottom,0px));right:14px;
+  width:300px;height:400px;
+  max-height:calc(100dvh - 90px);
+  background:rgba(8,12,24,.97);
+  border:.5px solid rgba(10,132,255,.25);
+  border-radius:var(--r4);
+  z-index:200;
+  display:none;flex-direction:column;
+  box-shadow:0 28px 72px rgba(0,0,0,.75),0 0 0 .5px rgba(255,255,255,.04);
+  overflow:hidden;transform-origin:bottom right;
+}
+#chatPopup.open{
+  display:flex;
+  animation:panelIn .28s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes panelIn{
+  from{opacity:0;transform:scale(.78) translateY(24px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+
+.popup-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;height:38px;flex-shrink:0;
+  border-bottom:.5px solid rgba(10,132,255,.2);
+}
+.popup-title{
+  font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--blue-l);
+  display:flex;align-items:center;gap:7px;
+}
+.popup-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 6px var(--green);
+  animation:onlinePulse 2s ease infinite;
+}
+.popup-close{
+  background:none;border:none;cursor:pointer;
+  color:var(--t3);font-size:14px;
+  padding:4px 6px;transition:color .15s;
+}
+.popup-close:hover{color:var(--red);}
+
+#chatMsgs{
+  flex:1;overflow-y:auto;
+  padding:8px 12px;display:flex;flex-direction:column;gap:4px;
+}
+#chatMsgs::-webkit-scrollbar{width:3px;}
+#chatMsgs::-webkit-scrollbar-thumb{background:rgba(10,132,255,.3);border-radius:3px;}
+
+.chat-msg{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:11px;line-height:1.5;
+}
+.chat-msg-name{
+  font-size:10px;font-weight:700;
+  color:var(--blue-l);flex-shrink:0;letter-spacing:.02em;
+}
+.chat-msg-name.me{color:var(--teal);}
+.chat-msg-text{color:rgba(235,235,245,.8);word-break:break-all;flex:1;}
+.chat-msg-time{font-size:9px;color:var(--t3);flex-shrink:0;}
+
+.popup-input-row{
+  display:flex;flex-direction:column;gap:5px;
+  padding:8px 10px;
+  border-top:.5px solid rgba(10,132,255,.15);
+  flex-shrink:0;
+}
+.popup-name-row{
+  display:flex;align-items:center;gap:6px;
+}
+.popup-name-label{
+  font-size:9px;letter-spacing:.1em;color:var(--t3);
+  white-space:nowrap;text-transform:uppercase;
+}
+#chatName{
+  flex:1;
+  background:rgba(255,255,255,.05);
+  border:.5px solid var(--sep2);border-radius:var(--r1);
+  color:var(--blue-l);font-family:inherit;
+  font-size:11px;padding:4px 8px;outline:none;
+  transition:border .15s;
+}
+#chatName:focus{border-color:var(--blue);}
+.popup-msg-row{display:flex;gap:6px;}
+#chatInput{
+  flex:1;background:rgba(255,255,255,.05);
+  border:.5px solid var(--sep2);border-radius:var(--r1);
+  color:var(--t2);font-family:inherit;
+  font-size:11px;padding:6px 10px;outline:none;
+  transition:border .15s;
+}
+#chatInput:focus{border-color:var(--blue);}
+#chatInput::placeholder{color:var(--t3);}
+#chatSend{
+  font-family:inherit;font-size:10px;font-weight:700;
+  letter-spacing:.05em;padding:6px 12px;
+  border:.5px solid rgba(10,132,255,.4);border-radius:var(--r1);
+  background:rgba(10,132,255,.15);color:var(--blue-l);
+  cursor:pointer;transition:all .15s;text-transform:uppercase;
+}
+#chatSend:hover{background:rgba(10,132,255,.3);border-color:var(--blue);}
+#chatInput{min-width:0;}
+.chat-msg-img{display:block;max-width:150px;max-height:150px;border-radius:8px;cursor:zoom-in;}
+#chatAdmin,#chatAdminBtn,.chat-del{display:none;}
+#chatPopup.can-admin #chatAdminBtn{display:inline-block;}
+#chatPopup.admin{height:540px;}
+#chatPopup.admin #chatAdmin{display:flex;}
+#chatPopup.admin .chat-del{display:inline-block;}
+#chatAdmin{flex-direction:column;gap:6px;max-height:45%;overflow-y:auto;flex-shrink:0;padding:8px 10px;border-bottom:1px solid var(--sep);font-size:11px;color:var(--t2);}
+.ca-row,.ca-tags{display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0;}
+#chatAdmin input:not([type=checkbox]){flex:1;min-width:0;padding:4px 8px;border-radius:6px;border:1px solid var(--sep2);background:var(--fill);color:var(--t1);font:inherit;}
+#chatAdmin button,#chatImgBtn,.chat-del{padding:3px 8px;border-radius:6px;border:1px solid var(--sep2);background:var(--fill);color:var(--t1);font:inherit;cursor:pointer;}
+
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes onlinePulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(48,209,88,.5);}
+  50%{opacity:.7;box-shadow:0 0 0 4px rgba(48,209,88,0);}
+}
+
+@media(max-width:390px){
+  .app-shell{width:54px;height:54px;border-radius:13px;}
+  .app-grid{gap:18px 4px;}
+  #chatPopup{width:calc(100vw - 28px);}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .wall,.clock-wrap,.apps-section{animation:none;}
+}
+
+#nameChangeOverlay{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+}
+#nameChangeOverlay.open{display:flex;}
+#nameChangeBox{
+  background:rgba(36,36,40,.97);
+  border:.5px solid rgba(255,255,255,.12);
+  border-radius:var(--r4);
+  padding:28px 24px;
+  width:min(340px,calc(100vw - 32px));
+  box-shadow:0 24px 72px rgba(0,0,0,.7);
+  animation:ncIn .25s cubic-bezier(.34,1.28,.64,1) both;
+}
+@keyframes ncIn{
+  from{opacity:0;transform:scale(.88) translateY(16px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+#nameChangeBox h3{font-size:16px;font-weight:700;color:var(--t1);margin-bottom:6px;letter-spacing:-.01em;}
+#nameChangeBox p{font-size:12px;color:var(--t3);margin-bottom:18px;line-height:1.5;}
+#nameChangeBox .nc-current{font-size:11px;color:var(--t3);margin-bottom:14px;}
+#nameChangeBox .nc-current strong{color:var(--blue-l);font-weight:600;}
+#nameChangeInput{
+  width:100%;padding:11px 14px;
+  background:rgba(255,255,255,.07);
+  border:.5px solid rgba(255,255,255,.15);
+  border-radius:var(--r2);
+  color:var(--t1);font-size:15px;font-family:inherit;
+  outline:none;transition:border .15s,box-shadow .15s;
+  margin-bottom:8px;
+}
+#nameChangeInput:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,132,255,.2);}
+#nameChangeErr{font-size:11px;color:var(--red);min-height:16px;margin-bottom:14px;padding-left:2px;}
+#nameChangeBox .nc-btns{display:flex;gap:8px;justify-content:flex-end;}
+.nc-btn-cancel{
+  padding:9px 18px;border-radius:var(--r1);
+  border:.5px solid var(--sep);background:none;
+  color:var(--t3);font-size:13px;font-weight:500;
+  cursor:pointer;font-family:inherit;transition:background .12s;
+}
+.nc-btn-cancel:hover{background:var(--fill2);}
+.nc-btn-submit{
+  padding:9px 20px;border-radius:var(--r1);
+  border:none;background:var(--blue);
+  color:#fff;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:background .12s;
+}
+.nc-btn-submit:hover{background:#1a8fff;}
+.nc-btn-submit:disabled{background:rgba(10,132,255,.35);cursor:not-allowed;}
+
+.name-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-12px;margin-bottom:8px;}
+.name-bar-txt{font-size:13px;color:var(--t2);font-weight:400;}
+.name-change-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:12px;
+  border:.5px solid rgba(64,156,255,.35);
+  background:rgba(10,132,255,.1);
+  color:var(--blue-l);font-size:11px;font-weight:500;
+  cursor:pointer;font-family:inherit;transition:background .12s;
+}
+.name-change-btn:hover{background:rgba(10,132,255,.2);}
+.name-change-btn.disabled{border-color:var(--sep2);background:none;color:var(--t4);cursor:default;}
+
+.ticker-text{
+  font-size:11px;color:var(--blue-l);white-space:nowrap;
+  position:absolute;left:0;top:50%;
+  transform:translateY(-50%);
+  will-change:transform;font-weight:500;
+}
+
+/* ───── お知らせ ───── */
+#annBtn{
+  position:fixed;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  right:14px;
+  z-index:300;
+  height:36px;padding:0 14px 0 11px;
+  border-radius:18px;
+  border:.5px solid rgba(255,159,10,.4);
+  background:rgba(28,28,30,.88);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:var(--orange);
+  cursor:pointer;
+  display:flex;align-items:center;gap:6px;
+  font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.02em;
+  box-shadow:0 4px 16px rgba(0,0,0,.5);
+  transition:background .15s,transform .15s,opacity .2s;
+}
+#annBtn:hover{background:rgba(44,44,46,.97);transform:scale(1.05);}
+body.fullscreen #annBtn{opacity:.35;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:10px;}
+body.fullscreen #annBtn:hover{opacity:1;}
+#annBadge{
+  position:absolute;top:-5px;right:-3px;
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;
+  display:none;align-items:center;justify-content:center;
+}
+#annBadge.show{display:flex;}
+
+#annOverlay{
+  position:fixed;inset:0;z-index:700;
+  background:rgba(0,0,0,.65);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+}
+#annOverlay.open{display:flex;}
+#annBox{
+  background:rgba(36,36,40,.98);
+  border:.5px solid rgba(255,255,255,.12);
+  border-radius:var(--r4);
+  width:min(520px,100%);
+  max-height:calc(100dvh - 40px);
+  display:flex;flex-direction:column;
+  box-shadow:0 24px 72px rgba(0,0,0,.7);
+  overflow:hidden;
+  animation:ncIn .25s cubic-bezier(.34,1.28,.64,1) both;
+}
+.ann-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 14px 12px 18px;flex-shrink:0;
+  border-bottom:.5px solid var(--sep2);
+}
+.ann-header h3{font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;}
+.ann-x{
+  width:30px;height:30px;border-radius:50%;
+  border:none;background:var(--fill);color:var(--t2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:13px;transition:background .12s,color .12s;
+}
+.ann-x:hover{background:rgba(255,69,58,.18);color:var(--red);}
+#annList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;}
+.ann-empty{padding:36px 0;text-align:center;font-size:13px;color:var(--t3);}
+.ann-item{
+  border:.5px solid var(--sep2);
+  border-radius:var(--r2);
+  background:var(--fill3);
+  overflow:hidden;
+  transition:background .12s,border-color .12s;
+}
+.ann-item.important{border-color:rgba(255,159,10,.4);}
+.ann-item.open{background:var(--fill2);}
+.ann-head{
+  width:100%;display:flex;align-items:center;gap:10px;
+  padding:12px 12px;
+  border:none;background:none;color:var(--t1);
+  font-family:inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.ann-head:hover{background:var(--fill3);}
+.ann-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.ann-dot.read{background:transparent;}
+.ann-title{flex:1;font-size:14px;font-weight:600;line-height:1.35;word-break:break-word;}
+.ann-date{font-size:11px;color:var(--t3);flex-shrink:0;}
+.ann-chev{font-size:11px;color:var(--t3);flex-shrink:0;transition:transform .18s;}
+.ann-item.open .ann-chev{transform:rotate(90deg);}
+.ann-body{display:none;padding:0 14px 14px 30px;}
+.ann-item.open .ann-body{display:block;}
+.ann-text{max-height:50vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13px;line-height:1.65;color:var(--t2);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;}
+.ann-go{
+  margin-top:10px;padding:7px 14px;border-radius:var(--r1);
+  border:.5px solid rgba(64,156,255,.4);background:rgba(10,132,255,.14);
+  color:var(--blue-l);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.ann-go:hover{background:rgba(10,132,255,.28);}
+.ann-img{display:block;max-width:100%;max-height:50vh;margin-top:10px;border-radius:var(--r2);border:.5px solid var(--sep2);cursor:zoom-in;object-fit:contain;background:rgba(0,0,0,.25);}
+#imgLightbox{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;}
+#imgLightbox.open{display:flex;}
+#imgLightbox img{max-width:100%;max-height:100%;border-radius:8px;}
+/* アンケート */
+.ann-poll{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.ann-poll button{padding:8px 16px;border-radius:8px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);font:inherit;font-size:14px;text-align:left;cursor:pointer;}
+.ann-poll button:hover:not(:disabled){background:var(--bg4);}
+.ann-poll button:disabled{opacity:.5;cursor:default;}
+.ann-poll-note{font-size:12px;color:var(--t2);}
+
+/* ───── デザイン切り替えボタン ───── */
+.design-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:12px;
+  border:.5px solid var(--sep);
+  background:var(--fill);color:var(--t2);
+  font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.design-btn:hover{background:var(--bg4);color:var(--t1);}
+body.d2 .design-btn{gap:8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;}
+body.d2 .design-btn:hover{background:var(--fill);}
+
+/* 線アイコン（デザイン2では絵文字の代わりに表示） */
+.ic > svg{display:none;width:1.2em;height:1.2em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+body.d2 .ic > .ic-emoji{display:none;}
+body.d2 .ic > svg{display:inline-block;}
+
+/* ═════════ デザイン2（黒・モノクロ / 余白は8の倍数） ═════════ */
+body.d2{
+  --bg:#000; --bg2:#1a1a1a; --bg3:#262626; --bg4:#404040;
+  --t1:#fff;
+  --t2:rgba(255,255,255,.84);
+  --t3:rgba(255,255,255,.64);
+  --t4:rgba(255,255,255,.40);
+  --sep:rgba(255,255,255,.24);
+  --sep2:rgba(255,255,255,.16);
+  --fill:rgba(255,255,255,.08);
+  --fill2:rgba(255,255,255,.06);
+  --fill3:rgba(255,255,255,.04);
+  --blue:#d9d9d9; --blue-l:#f2f2f2;
+  --green:#bfbfbf; --red:#fff; --orange:#d9d9d9;
+  --teal:#fff; --purple:#bfbfbf; --indigo:#8c8c8c; --pink:#bfbfbf; --yellow:#d9d9d9;
+  --glass:#000; --glass2:#0d0d0d;
+  --r1:8px; --r2:8px; --r3:16px; --r4:16px; --r5:16px;
+  --tabH:48px; --ubarH:48px;
+}
+body.d2 .wall{background:#000;animation:none;}
+body.d2 .wall::after{display:none;}
+
+/* 上部バー */
+body.d2 #tabBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
+body.d2 #uBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
+body.d2 #dynTabs{gap:8px;}
+body.d2 .tab{height:32px;padding:0 16px;gap:8px;border-radius:8px;box-shadow:none;}
+body.d2 .tab.active,
+body.d2 .tab-home,
+body.d2 .tab-home.active{background:var(--fill);box-shadow:none;}
+body.d2 .tab-x{margin:0;padding:0;}
+body.d2 .tab-div{margin:0;}
+body.d2 #newTabBtn{margin:0;padding:0;width:32px;height:32px;}
+body.d2 #tabRight{gap:8px;padding:0 0 0 8px;margin-top:0;margin-bottom:0;}
+body.d2 #tickerWrap,
+body.d2 #chatOpenBtn,
+body.d2 #onlineCount{height:32px;border:1px solid var(--sep2);background:none;border-radius:8px;}
+body.d2 #chatOpenBtn,
+body.d2 #onlineCount{padding:0 16px;gap:8px;}
+body.d2 #chatOpenBtn:hover{background:var(--fill);}
+body.d2 #onlineCount span{color:var(--t2)!important;}
+body.d2 #tickerDot,
+body.d2 .popup-dot,
+body.d2 #onlineCount > div{background:var(--t2)!important;box-shadow:none!important;animation:none!important;}
+body.d2 #chatUnread,
+body.d2 #annBadge{background:#fff;color:#000;}
+body.d2 .ubtn,
+body.d2 .ubtn-close{width:32px;height:32px;padding:0;}
+body.d2 .ubtn-close{color:var(--t3);}
+body.d2 .ubtn-close:hover{background:var(--fill);color:var(--t1);}
+body.d2 .ucapsule{height:32px;padding:0 16px;gap:8px;border-radius:8px;border:1px solid var(--sep2);background:none;}
+
+/* ホーム */
+body.d2 #homeV{padding:32px 16px 80px;gap:0;}
+body.d2 .clock-wrap,
+body.d2 .name-bar,
+body.d2 .apps-section{width:100%;max-width:768px;margin:0 auto;}
+body.d2 .clock-wrap{padding:32px 0 16px;text-align:center;}
+body.d2 .clock-hm{margin:0;font-size:clamp(64px,16vw,96px);font-weight:300;letter-spacing:-2px;color:var(--t1);text-shadow:none;}
+body.d2 .clock-dt{margin:8px 0 0;padding:0;color:var(--t3);}
+body.d2 .name-bar{flex-wrap:wrap;gap:8px;margin-bottom:48px;}
+body.d2 .name-bar-txt{width:100%;margin-bottom:8px;text-align:center;color:var(--t2);}
+body.d2 .name-change-btn{margin:0;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;color:var(--t2);}
+body.d2 .name-change-btn:hover:not(.disabled){background:var(--fill);color:var(--t1);}
+body.d2 .name-change-btn.disabled{color:var(--t4);}
+
+/* アプリ一覧 */
+body.d2 .apps-section{padding:0;}
+body.d2 .apps-head{flex-wrap:wrap;gap:16px;margin:0 0 16px;padding:0;}
+body.d2 .apps-head > div:first-child{gap:16px!important;}
+body.d2 .apps-label{margin:0;padding:0;color:var(--t3);}
+body.d2 .mode-switch{gap:8px;}
+body.d2 .ms-lbl.active{color:var(--t1);}
+body.d2 .mode-switch:focus-visible .ms-track{box-shadow:0 0 0 2px var(--t2);}
+body.d2 .ms-track{width:40px;height:24px;border-radius:12px;border:none;background:var(--bg4);}
+body.d2 .ms-knob{top:4px;left:4px;width:16px;height:16px;background:var(--t2);box-shadow:none;}
+body.d2 .mode-switch.on .ms-track{background:#8c8c8c;}
+body.d2 .mode-switch.on .ms-knob{background:#fff;transform:translateX(16px);}
+body.d2 .app-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0;margin:0;}
+body.d2 .app-item{flex-direction:row;gap:16px;min-width:0;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--sep2);box-shadow:none;}
+body.d2 .app-item:hover{background:var(--bg3);}
+body.d2 .app-item:active{background:var(--bg4);}
+body.d2 .app-item:active .app-shell{transform:none;filter:none;}
+body.d2 .app-shell{width:32px;height:32px;flex-shrink:0;margin:0;border-radius:8px;background:none;box-shadow:none;}
+body.d2 .app-shell::before{display:none;}
+body.d2 .app-symbol{width:24px;height:24px;color:var(--t1);}
+body.d2 .app-lbl{flex:1;min-width:0;max-width:none;margin:0;padding:0;font-size:12px;font-weight:600;text-align:left;text-shadow:none;color:var(--t1);overflow-wrap:anywhere;}
+
+/* 右下・左下のボタン */
+body.d2 #annBtn{height:48px;padding:0 16px;gap:8px;right:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);color:var(--t1);box-shadow:none;border-radius:8px;}
+body.d2 #annBtn:hover{background:var(--bg3);transform:none;}
+body.d2 #fullscreenBtn{width:48px;height:48px;left:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);box-shadow:none;border-radius:8px;}
+
+/* お知らせ・表示名変更・チャット */
+body.d2 #annBox,
+body.d2 #nameChangeBox,
+body.d2 #chatPopup{background:var(--bg2);border:1px solid var(--sep2);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+body.d2 #annOverlay{padding:16px;}
+body.d2 .ann-header{padding:16px;gap:8px;}
+body.d2 .ann-header h3,
+body.d2 #nameChangeBox h3{margin:0;}
+body.d2 .ann-x{width:32px;height:32px;padding:0;}
+body.d2 .ann-x:hover{background:var(--fill);color:var(--t1);}
+body.d2 #annList{padding:8px 16px 16px;gap:8px;}
+body.d2 .ann-item,
+body.d2 .ann-item.important{border:1px solid var(--sep2);border-radius:8px;}
+body.d2 .ann-item.important{border-color:var(--t4);}
+body.d2 .ann-head{padding:16px;gap:8px;}
+body.d2 .ann-body{padding:0 16px 16px 32px;}
+body.d2 .ann-img{margin-top:8px;}
+body.d2 .ann-go{margin-top:8px;padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
+body.d2 #nameChangeBox{padding:24px;}
+body.d2 #nameChangeBox p{margin:8px 0 16px;}
+body.d2 #nameChangeBox .nc-current{margin:0 0 16px;}
+body.d2 #nameChangeInput{margin:0 0 8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep);}
+body.d2 #nameChangeInput:focus{border-color:var(--t2);box-shadow:none;}
+body.d2 #nameChangeErr{margin:0 0 16px;padding:0;color:var(--t1);}
+body.d2 .nc-btns{gap:8px;}
+body.d2 .nc-btn-cancel,
+body.d2 .nc-btn-submit{margin:0;padding:8px 16px;border-radius:8px;}
+body.d2 .nc-btn-submit{background:#fff;color:#000;}
+body.d2 .nc-btn-submit:hover:not(:disabled){background:#d9d9d9;}
+body.d2 .nc-btn-submit:disabled{background:var(--bg4);color:var(--t3);}
+body.d2 .popup-header{padding:16px;gap:8px;border-bottom-color:var(--sep2);}
+body.d2 .popup-title{gap:8px;}
+body.d2 .popup-close{width:32px;height:32px;padding:0;}
+body.d2 .popup-close:hover{color:var(--t1);}
+body.d2 #chatMsgs{padding:16px;gap:8px;}
+body.d2 #chatMsgs::-webkit-scrollbar-thumb{background:var(--bg4);}
+body.d2 .chat-msg{margin:0;padding:0;gap:8px;}
+body.d2 .popup-input-row{padding:16px;gap:8px;border-top-color:var(--sep2);}
+body.d2 > div[style*="z-index:900"]{padding:8px 16px!important;border-radius:8px!important;box-shadow:none!important;}
+body.d2 .popup-name-row,
+body.d2 .popup-msg-row{gap:8px;margin:0;}
+body.d2 .popup-input-row > div[style]{padding:0!important;}
+body.d2 #chatName,
+body.d2 #chatInput{padding:8px 16px;border-radius:8px;}
+body.d2 #chatName:focus,
+body.d2 #chatInput:focus{border-color:var(--t2);}
+body.d2 #chatSend{padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
+body.d2 #chatSend:hover{background:var(--bg4);border-color:var(--sep);}
+body.d2 #chatInput{min-width:0;}
+/* 読みやすさ：文字を大きく */
+body.d2 .clock-hm{font-weight:400;}
+body.d2 .clock-dt,
+body.d2 .name-bar-txt{font-size:16px;}
+body.d2 .app-lbl{font-size:14px;}
+body.d2 .tab,
+body.d2 .udomain,
+body.d2 .apps-label,
+body.d2 .ms-lbl,
+body.d2 .design-btn,
+body.d2 .name-change-btn,
+body.d2 #chatOpenBtn,
+body.d2 #annBtn{font-size:14px;}
+body.d2 .chat-msg,
+body.d2 #chatName,
+body.d2 #chatInput{font-size:14px;}
+body.d2 .chat-msg-time,
+body.d2 .popup-name-label,
+body.d2 .popup-input-row > div[style]{font-size:12px!important;}
+body.d2 .ubtn:disabled{opacity:.4;}
+/* アイコンに色を足す（単色） */
+body.d2 .sk-blue,body.d2 .sk-cobalt{--c:#4da3ff;}
+body.d2 .sk-green{--c:#3ddc84;}
+body.d2 .sk-orange{--c:#ff9f43;}
+body.d2 .sk-red{--c:#ff6b6b;}
+body.d2 .sk-purple{--c:#c58bff;}
+body.d2 .sk-teal{--c:#4dd4e8;}
+body.d2 .sk-indigo{--c:#8f9bff;}
+body.d2 .sk-gold{--c:#ffd43b;}
+body.d2 .sk-wine{--c:#ff6fa5;}
+body.d2 .app-shell .app-symbol{color:var(--c,var(--t1));}
+body.d2 .mode-switch.on .ms-track{background:#0a84ff;}
+body.d2 #tickerDot,
+body.d2 #onlineCount > div,
+body.d2 .popup-dot{background:#3ddc84!important;}
+body.d2 #annBtn svg{color:#ffd43b;}
+@media (max-width:480px){ body.d2 #tickerWrap{display:none;} }
+
+/* ───── チャット LINE風（デザイン1・2共通） ───── */
+#chatPopup#chatPopup{
+  --t1:#111; --t2:#555; --t3:#999; --sep:#ddd; --sep2:#ddd; --fill:#f2f3f5;
+  width:min(340px,calc(100vw - 28px));height:500px;
+  background:#fff;color:#111;border:1px solid #ddd;border-radius:16px;
+}
+#chatPopup#chatPopup.admin{height:600px;}
+#chatPopup .popup-header{background:#8CABD9;border-bottom:none;}
+#chatPopup .popup-title{color:#111;}
+#chatPopup .popup-close{color:#111;}
+#chatPopup#chatPopup #chatMsgs{background:#8CABD9;padding:10px;gap:6px;}
+#chatPopup .chat-msg{display:flex;align-items:flex-start;gap:7px;font-size:14px;}
+#chatPopup .chat-msg.me{justify-content:flex-end;}
+#chatPopup .cm-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:#6b7fa3;}
+#chatPopup .cm-av.blank{height:0;background:none;}
+#chatPopup .cm-col{min-width:0;max-width:80%;}
+#chatPopup .chat-msg.me .cm-col{display:flex;flex-direction:column;align-items:flex-end;}
+#chatPopup .cm-name{font-size:11px;color:#2f3b52;margin-bottom:2px;}
+#chatPopup .cm-line{display:flex;align-items:flex-end;gap:4px;max-width:100%;}
+#chatPopup .chat-msg.me .cm-line{flex-direction:row-reverse;}
+#chatPopup .cm-bub{position:relative;min-width:0;padding:7px 11px;border-radius:16px;background:#fff;color:#111;white-space:pre-wrap;word-break:break-word;line-height:1.45;-webkit-user-select:text;user-select:text;}
+#chatPopup .chat-msg.me .cm-bub{background:#8DE055;}
+#chatPopup .chat-msg.first .cm-bub::before{content:'';position:absolute;top:5px;border-bottom:9px solid transparent;}
+#chatPopup .chat-msg.other.first .cm-bub::before{left:-5px;border-right:11px solid #fff;}
+#chatPopup .chat-msg.me.first .cm-bub::before{right:-5px;border-left:11px solid #8DE055;}
+#chatPopup .chat-msg-time{color:#3d4c66;}
+#chatPopup .cm-sys{align-self:center;font-size:11px;color:#fff;background:rgba(0,0,0,.2);padding:3px 12px;border-radius:10px;text-align:center;}
+#chatPopup .popup-input-row{background:#fff;border-top:none;}
+#chatPopup#chatPopup #chatName,
+#chatPopup#chatPopup #chatInput{background:#f2f3f5;color:#111;border:none;border-radius:18px;font-size:16px;}
+#chatPopup#chatPopup #chatSend{width:36px;height:36px;padding:0;flex-shrink:0;border:none;border-radius:50%;background:#06C755;color:#fff;font-size:0;}
+#chatPopup#chatPopup #chatSend::after{content:'➤';font-size:16px;}
+#chatPopup#chatPopup #chatSend:disabled{opacity:.4;}
+#chatPopup [hidden]{display:none!important;}
+#chatPopup .cm-bub{cursor:pointer;}
+#chatPopup .cm-quote{font-size:11px;opacity:.65;border-bottom:1px solid rgba(0,0,0,.15);padding-bottom:3px;margin-bottom:3px;}
+#chatPopup .cm-read{display:block;}
+#chatReply{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 12px;font-size:12px;color:#666;background:#fff;flex-shrink:0;}
+#chatReplyText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#chatReply button{border:none;background:none;font-size:18px;color:#666;cursor:pointer;}
+#chatMenu{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:flex-end;}
+#chatMenu div{background:#fff;padding:6px;border-radius:14px 14px 0 0;}
+#chatMenu button{display:block;width:100%;padding:11px;border:none;background:none;color:#111;font:15px inherit;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="wall"></div>
+
+<svg class="sprite-defs" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="s-home-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 7L8 2l6 5v7a.67.67 0 0 1-.67.67H2.67A.67.67 0 0 1 2 14V7z"/>
+  <path d="M6 14.67V9h4v5.67"/>
+</symbol>
+<symbol id="s-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+  <circle cx="12" cy="12" r="9.25"/>
+  <path d="M12 2.75c-2.7 3.1-4.25 5.8-4.25 9.25s1.55 6.15 4.25 9.25"/>
+  <path d="M12 2.75c2.7 3.1 4.25 5.8 4.25 9.25s-1.55 6.15-4.25 9.25"/>
+  <path d="M3 9.25h18M3 14.75h18"/>
+</symbol>
+<symbol id="s-globe-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+  <circle cx="7" cy="7" r="5.5"/>
+  <path d="M7 1.5c-1.6 1.8-2.5 3.4-2.5 5.5s.9 3.7 2.5 5.5"/>
+  <path d="M7 1.5c1.6 1.8 2.5 3.4 2.5 5.5s-.9 3.7-2.5 5.5"/>
+  <path d="M1.7 5.5h10.6M1.7 8.5h10.6"/>
+</symbol>
+<symbol id="s-gamepad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="2" y="7" width="20" height="11" rx="5"/>
+  <path d="M7 12h4M9 10v4"/>
+  <circle cx="15.5" cy="11" r=".9" fill="currentColor" stroke="none"/>
+  <circle cx="17.5" cy="13" r=".9" fill="currentColor" stroke="none"/>
+</symbol>
+<symbol id="s-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="16 3 21 3 21 8"/>
+  <line x1="4" y1="20" x2="21" y2="3"/>
+  <polyline points="21 16 21 21 16 21"/>
+  <line x1="15" y1="15" x2="21" y2="21"/>
+  <line x1="4" y1="4" x2="9" y2="9"/>
+</symbol>
+<symbol id="s-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+</symbol>
+<symbol id="s-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+  <polyline points="7 10 12 15 17 10"/>
+  <line x1="12" y1="15" x2="12" y2="3"/>
+</symbol>
+<symbol id="s-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+</symbol>
+<symbol id="s-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="5 3 19 12 5 21 5 3"/>
+</symbol>
+<symbol id="s-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="1 4 1 10 7 10"/>
+  <path d="M3.51 15a9 9 0 1 0 .49-4.93"/>
+  <polyline points="12 7 12 12 15 15"/>
+</symbol>
+<symbol id="s-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+  <line x1="18" y1="6" x2="6" y2="18"/>
+  <line x1="6" y1="6" x2="18" y2="18"/>
+</symbol>
+<symbol id="s-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="3" y="11" width="18" height="11" rx="2"/>
+  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+</symbol>
+<symbol id="s-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="23 4 23 10 17 10"/>
+  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+</symbol>
+<symbol id="s-chevron-l" viewBox="0 0 10 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path d="M8 2L2 9l6 7"/>
+</symbol>
+<symbol id="s-chevron-r" viewBox="0 0 10 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <path d="M2 2l6 7-6 7"/>
+</symbol>
+<symbol id="s-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="15 3 21 3 21 9"/>
+  <polyline points="9 21 3 21 3 15"/>
+  <line x1="21" y1="3" x2="14" y2="10"/>
+  <line x1="3" y1="21" x2="10" y2="14"/>
+</symbol>
+<symbol id="s-compress" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <polyline points="4 14 10 14 10 20"/>
+  <polyline points="20 10 14 10 14 4"/>
+  <line x1="10" y1="14" x2="3" y2="21"/>
+  <line x1="21" y1="3" x2="14" y2="10"/>
+</symbol>
+<symbol id="s-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+</symbol>
+<symbol id="s-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+</symbol>
+</defs>
+</svg>
+
+<div id="tabBar">
+  <div class="tab tab-home active" id="homeTab" onclick="switchTab('home')">
+    <svg class="tab-fav" color="var(--blue-l)" width="13" height="13"><use href="#s-home-sm"/></svg>
+    <span class="tab-lbl">ホーム</span>
+  </div>
+  <div class="tab-div" id="tabDiv" style="display:none"></div>
+  <div id="dynTabs"></div>
+  <button id="newTabBtn" title="新しいタブ">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <line x1="6.5" y1=".5" x2="6.5" y2="12.5"/>
+      <line x1=".5" y1="6.5" x2="12.5" y2="6.5"/>
+    </svg>
+  </button>
+  <div id="tabRight">
+    <div id="tickerWrap" onclick="openChatPopup()" title="チャットを開く">
+      <div id="tickerDot"></div>
+      <div id="tickerInner"></div>
+    </div>
+    <div id="onlineCount">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0;animation:onlinePulse 2s ease infinite;"></span>
+      <span id="onlineCnt" style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.02em;">…</span>
+      <span style="font-size:10px;color:rgba(48,209,88,.6);letter-spacing:.02em;">人</span>
+    </div>
+    <button id="chatOpenBtn" onclick="openChatPopup()" title="チャットを開く">
+      <svg width="13" height="13"><use href="#s-chat"/></svg>
+      CHAT
+      <span id="chatUnread">0</span>
+    </button>
+  </div>
+</div>
+
+<div id="uBar">
+  <button class="ubtn" id="backBtn" onclick="goBack()" disabled>
+    <svg width="10" height="18"><use href="#s-chevron-l"/></svg>
+  </button>
+  <button class="ubtn" id="fwdBtn" onclick="goFwd()" disabled>
+    <svg width="10" height="18"><use href="#s-chevron-r"/></svg>
+  </button>
+  <div class="ucapsule">
+    <svg class="ulock" width="11" height="13"><use href="#s-lock" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>
+    <span class="udomain" id="uDomain">ホーム</span>
+  </div>
+  <button class="ubtn" onclick="reloadCur()">
+    <svg width="15" height="15"><use href="#s-refresh"/></svg>
+  </button>
+  <button class="ubtn" id="lockBtn" onclick="toggleNavLock()" title="別サイトへの自動移動を止めて元に戻す">🔒</button>
+  <button class="ubtn-close" onclick="hidePanel()">
+    <svg width="11" height="11"><use href="#s-close" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+  </button>
+</div>
+
+<div id="content">
+  <div class="tview active" id="homeV">
+    <div class="clock-wrap">
+      <div class="clock-hm" id="clockFace">00:00</div>
+      <div class="clock-dt"  id="clockDate">読み込み中</div>
+    </div>
+    <div class="name-bar">
+      <span class="name-bar-txt" id="nameBarTxt"></span>
+      <button class="name-change-btn" id="nameChangeBtn" onclick="openNameChange()">✏️ 表示名を変更</button>
+      <button class="design-btn" id="designBtn" onclick="toggleDesign()" title="デザインを切り替え">🎨 デザイン1</button>
+    </div>
+    <div class="apps-section">
+      <div class="apps-head">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="apps-label">アプリ</div>
+          <div class="mode-switch on" id="popSwitch" role="switch" aria-checked="true" tabindex="0" title="広告などの新しいタブ・ウィンドウを遮断"
+               onclick="togglePopupBlock()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();togglePopupBlock();}">
+            <span class="ms-lbl active" id="popLbl">🛡 ポップアップ遮断</span>
+            <span class="ms-track"><span class="ms-knob"></span></span>
+          </div>
+        </div>
+        <div class="mode-switch" id="modeSwitch" role="switch" aria-checked="false" tabindex="0" title="アプリの開き方を切り替え"
+             onclick="toggleOpenMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOpenMode();}">
+          <span class="ms-lbl active" id="msLblL">iframe</span>
+          <span class="ms-track"><span class="ms-knob"></span></span>
+          <span class="ms-lbl" id="msLblR">about:blank</span>
+        </div>
+      </div>
+      <div class="app-grid">
+
+        <div class="app-item" onclick="openApp(gasPage('2/chat.html'),'チャット','s-chat')">
+          <div class="app-shell sk-graphite">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-chat"/></svg>
+          </div>
+          <div class="app-lbl">チャット</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp(gasPage('iframe.html'),'iframeサイト','s-globe')">
+          <div class="app-shell sk-blue">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-globe"/></svg>
+          </div>
+          <div class="app-lbl">iframeサイト</div>
+        </div>
+
+        <div class="app-item" onclick="openApp(gasPage('gamemenu.html'),'ゲーム','s-gamepad')">
+          <div class="app-shell sk-purple">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-gamepad"/></svg>
+          </div>
+          <div class="app-lbl">ゲーム</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp('https://x.gd/gakkou2','gakkou2','s-star')">
+          <div class="app-shell sk-gold">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-star"/></svg>
+          </div>
+          <div class="app-lbl">gakkou2</div>
+        </div>
+
+        <div class="app-item" onclick="openApp('https://s3.amazonaws.com/studyhubapp/index.html','purokisi','s-star')">
+          <div class="app-shell sk-red">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-star"/></svg>
+          </div>
+          <div class="app-lbl">プロキシ</div>
+        </div>
+
+        <div class="app-item" onclick="openApp('https://cdn.jsdelivr.net/gh/OpiumBest/svg@main/icon.svg','プロキシ2','s-star')">
+          <div class="app-shell sk-orange">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-star"/></svg>
+          </div>
+          <div class="app-lbl">プロキシ2</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp('https://sumi-best.surge.sh/','プロキシ3','s-star')">
+          <div class="app-shell sk-gold">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-star"/></svg>
+          </div>
+          <div class="app-lbl">プロキシ3</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp('https://talesfiction.com/','プロキシ4','s-star')">
+          <div class="app-shell sk-green">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-star"/></svg>
+          </div>
+          <div class="app-lbl">プロキシ4</div>
+        </div>
+
+        <div class="app-item" onclick="openApp('https://script.google.com/macros/s/AKfycbxm0tNsWUp7nhFboWBgldo4diYLQIHKCB1YaCa2OI6gwe50HxuEbRb5wHh53rjaaWwArw/exec','YouTube','s-play')">
+          <div class="app-shell sk-wine">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-play"/></svg>
+          </div>
+          <div class="app-lbl">YouTube</div>
+        </div>
+
+        <div class="app-item" onclick="openNewTab('https://googie-8ujf.onrender.com','履歴埋め')">
+          <div class="app-shell sk-graphite">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-history"/></svg>
+          </div>
+          <div class="app-lbl">履歴埋め</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp(gasPage('akuchat.html'),'共通チャット','s-chat')">
+          <div class="app-shell sk-indigo">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-chat"/></svg>
+          </div>
+          <div class="app-lbl">共通チャット</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp('https://script.google.com/macros/s/AKfycbwS2XbJiu46CkSAYFj3gxeZSA_64bLJKfu3q69rktzVHfxEtHV5T8OFPDga93dMlwCd/exec?action=get&amp;key=4b18e171-48cf-4356-9f69-8479258df8b2','momonga（ログイン→パスmomonga)','s-globe')">
+          <div class="app-shell sk-graphite">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-globe"/></svg>
+          </div>
+          <div class="app-lbl">momonga（ログイン→パスmomonga)</div>
+        </div>
+
+        <div class="app-item" data-groups="5" onclick="openApp(gasPage('kanri.html'),'管理','s-globe')">
+          <div class="app-shell sk-graphite">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-globe"/></svg>
+          </div>
+          <div class="app-lbl">管理</div>
+        </div>
+
+        <div class="app-item" data-groups="4,5" onclick="openApp(gasPage('2/kanri2_lite.html'),'管理','s-globe')">
+          <div class="app-shell sk-wine">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-globe"/></svg>
+          </div>
+          <div class="app-lbl">管理</div>
+        </div>
+
+        <div class="app-item" onclick="openApp(gasPage('gamet.html'),'ツムツム（「こうじ」作）','s-gamepad')">
+          <div class="app-shell sk-slate">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-gamepad"/></svg>
+          </div>
+          <div class="app-lbl">ツムツム（「こうじ」作）</div>
+        </div>
+
+        <div class="app-item" onclick="openApp(gasPage('tumutumu.html'),'ツムツム（リメイク）','s-gamepad')">
+          <div class="app-shell sk-blue">
+            <svg class="app-symbol" width="29" height="29" color="#fff"><use href="#s-gamepad"/></svg>
+          </div>
+          <div class="app-lbl">ツムツム（リメイク）</div>
+        </div>
+
+      </div>
+
+      <!-- 広告 -->
+      <div class="ad-slot">
+        <!-- admax -->
+        <script src="https://adm.shinobi.jp/s/e76692b5f4c3d41f6e5c12957aa1a4f4"></script>
+        <!-- admax -->
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<button id="fullscreenBtn" onclick="toggleFullscreen()" title="全画面切り替え">
+  <svg width="16" height="16" id="fsIcon"><use href="#s-expand"/></svg>
+</button>
+
+<button id="annBtn" onclick="openAnnouncements()" title="お知らせ">
+  <svg width="15" height="15"><use href="#s-bell"/></svg>
+  お知らせ
+  <span id="annBadge">0</span>
+</button>
+
+<div id="annOverlay">
+  <div id="annBox" role="dialog" aria-modal="true" aria-label="お知らせ">
+    <div class="ann-header">
+      <h3>📢 お知らせ</h3>
+      <button class="ann-x" onclick="closeAnnouncements()" aria-label="閉じる">✕</button>
+    </div>
+    <div id="annList"></div>
+  </div>
+</div>
+
+<div id="imgLightbox" onclick="this.classList.remove('open')"><img id="imgLightboxImg" alt=""></div>
+
+<div id="nameChangeOverlay">
+  <div id="nameChangeBox">
+    <h3>✏️ 表示名を変更</h3>
+    <p>1日1回のみ変更できます。<br>重複している名前は使えません。</p>
+    <div class="nc-current">現在の表示名：<strong id="ncCurrentName"></strong></div>
+    <input type="text" id="nameChangeInput" placeholder="新しい表示名（最大20文字）" maxlength="20">
+    <div id="nameChangeErr"></div>
+    <div class="nc-btns">
+      <button class="nc-btn-cancel" onclick="closeNameChange()">キャンセル</button>
+      <button class="nc-btn-submit" id="ncSubmitBtn" onclick="submitNameChange()">変更する</button>
+    </div>
+  </div>
+</div>
+
+<div id="chatPopup">
+  <div class="popup-header">
+    <div class="popup-title">
+      <div class="popup-dot"></div>
+      LIVE CHAT
+    </div>
+    <span>
+      <button class="popup-close" id="chatAdminBtn" type="button" title="チャット管理">⚙</button>
+      <button class="popup-close" onclick="closeChatPopup()">✕</button>
+    </span>
+  </div>
+  <div id="chatAdmin">
+    <label><input type="checkbox" id="caClosed"> チャットを閉鎖</label>
+    <div class="ca-row"><input id="caBanIn" placeholder="BANする表示名" maxlength="20"><button type="button" data-add="ban">追加</button></div>
+    <div class="ca-tags" id="caBan"></div>
+    <div class="ca-row"><input id="caNgIn" placeholder="NGワード" maxlength="50"><button type="button" data-add="ng">追加</button></div>
+    <div class="ca-tags" id="caNg"></div>
+    <div class="ca-row"><input id="caKey" placeholder="キーワード" maxlength="50"><input id="caReply" placeholder="bot返信" maxlength="200"></div>
+    <div class="ca-row"><input id="caName" placeholder="bot名（任意）" maxlength="20"><button type="button" data-add="kw">登録</button></div>
+    <div class="ca-tags" id="caKw"></div>
+    <div><button type="button" id="caDelAll">🗑 メッセージ全件削除</button></div>
+  </div>
+  <div id="chatMsgs"></div>
+  <div id="chatMenu" hidden><div>
+    <button type="button" data-act="reply">返信</button>
+    <button type="button" data-act="copy">コピー</button>
+    <button type="button" data-act="zoom" id="cmZoom">画像を拡大</button>
+    <button type="button" data-act="cancel" id="cmCancel">送信取消</button>
+    <button type="button" data-act="close">キャンセル</button>
+  </div></div>
+  <div id="chatReply" hidden><span id="chatReplyText"></span><button type="button" id="chatReplyClose">×</button></div>
+  <div class="popup-input-row">
+    <div class="popup-name-row">
+      <span class="popup-name-label">NAME:</span>
+      <input id="chatName" placeholder="名無し" maxlength="20">
+    </div>
+    <div style="font-size:9px;color:var(--t3);letter-spacing:.05em;padding:0 2px;">⚠ 本名は使用しないでください</div>
+    <div class="popup-msg-row">
+      <button id="chatImgBtn" type="button" title="画像を送る" hidden>📷</button>
+      <input type="file" id="chatImgFile" accept="image/*" hidden>
+      <input id="chatInput" placeholder="メッセージ..." maxlength="100">
+      <button id="chatSend">SEND</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── GAS 環境用ヘルパー ── */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+/* 端末のローカル日付（YYYY-MM-DD）。UTC ではなく日本時間の 0 時で日付が変わる */
+function todayStr(){
+  const n=new Date();
+  return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+}
+const GAS_EXEC = 'https://script.google.com/macros/s/AKfycbxAKCKJlVT3bEs2KTfc3tWbFZns2GAf6pzp_uMzSR5bUAkUEZTtGsHuHZs8BRpT4u8/exec';
+const gasPage = p => GAS_EXEC + '?p=' + p;
+/* アプリの開き方（画面右上のスイッチで切り替え。選択は記憶される）
+   'inpage' : iframe … この画面内のタブで開く（自分の GAS ページはサーバーから HTML を取得して直接流し込む）
+   'blank'  : about:blank … 新しいタブを about:blank で開き、中に全画面の iframe で埋め込む */
+let openMode = (lsGet('openMode_2')==='blank') ? 'blank' : 'inpage';
+
+function applyModeUI(){
+  const sw=document.getElementById('modeSwitch'); if(!sw) return;
+  const on=(openMode==='blank');
+  sw.classList.toggle('on',on);
+  sw.setAttribute('aria-checked',on?'true':'false');
+  document.getElementById('msLblL').classList.toggle('active',!on);
+  document.getElementById('msLblR').classList.toggle('active',on);
+}
+function toggleOpenMode(){
+  openMode=(openMode==='blank')?'inpage':'blank';
+  lsSet('openMode_2',openMode);
+  applyModeUI();
+}
+
+function isOwnPage(url){ return String(url).indexOf(GAS_EXEC)===0; }
+function ownPageName(url){
+  const i=String(url).indexOf('?p=');
+  return i<0 ? '' : decodeURIComponent(String(url).slice(i+3).split('&')[0]);
+}
+
+/* about:blank のタブを開き、中に iframe で埋め込む */
+function openBlank(url,title){
+  const w=window.open('about:blank','_blank');
+  if(!w){ alert('ポップアップがブロックされました。許可してからもう一度押してください。'); return; }
+  try{
+    const d=w.document;
+    d.open();
+    d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title>'
+      +'<style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}'
+      +'iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}</style></head>'
+      +'<body><iframe src="'+esc(url)+'"'
+      +(isOwnPage(url) ? '' : ' sandbox="'+sandboxValue()+'"')
+      +' allow="fullscreen; autoplay; clipboard-write"></iframe></body></html>');
+    d.close();
+  }catch(e){
+    try{ w.location.href=url; }catch(e2){}
+  }
+}
+
+/* 画面内タブ：サーバーから HTML を受け取り、iframe に直接流し込む */
+function ownPageMsg(t,msg){
+  t.iframe.srcdoc='<body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b1020;color:#9ab;font:14px sans-serif">'
+    +'<div>'+esc(msg)+'</div>'
+    +'<a href="'+esc(t.url)+'" target="_blank" style="color:#409CFF">新しいタブで開く</a></body>';
+}
+function loadOwnPage(id){
+  const t=tabs.find(x=>x.id===id); if(!t) return;
+  ownPageMsg(t,'読み込み中...');
+  if(!(window.google && google.script && google.script.run)){
+    ownPageMsg(t,'この環境では画面内で開けません'); return;
+  }
+  google.script.run
+    .withSuccessHandler(function(html){
+      if(html){ t.iframe.srcdoc=html; } else { ownPageMsg(t,'ページが見つかりません'); }
+    })
+    .withFailureHandler(function(){ ownPageMsg(t,'読み込みに失敗しました'); })
+    .getPageHtml(ownPageName(t.url));
+}
+
+const LS_USERNAME = 'au2_username';
+
+let isFullscreen = false;
+function toggleFullscreen(){
+  isFullscreen = !isFullscreen;
+  document.body.classList.toggle('fullscreen', isFullscreen);
+  const icon = document.getElementById('fsIcon');
+  icon.innerHTML = isFullscreen
+    ? '<use href="#s-compress"/>'
+    : '<use href="#s-expand"/>';
+}
+
+function openNewTab(url, title){
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function nameChangedToday(){
+  const t=todayStr();
+  if(window.__ncAt!==undefined) return window.__ncAt===t;
+  return lsGet('nameChangedDate_2')===t;
+}
+function shownName(){ return lsGet('au2_displayName')||lsGet(LS_USERNAME)||''; }
+
+function openNameChange(){
+  const myName = shownName();
+  if(!myName){ alert('ログインしていません'); return; }
+  const today = todayStr();
+  const lastChange = nameChangedToday() ? today : '';
+  const btn = document.getElementById('nameChangeBtn');
+  if(lastChange === today){
+    btn.classList.add('disabled');
+    btn.textContent = '⏳ 本日変更済み';
+    return;
+  }
+  document.getElementById('ncCurrentName').textContent = myName;
+  document.getElementById('nameChangeInput').value = '';
+  document.getElementById('nameChangeErr').textContent = '';
+  document.getElementById('ncSubmitBtn').disabled = false;
+  document.getElementById('nameChangeOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('nameChangeInput').focus(), 80);
+}
+
+function closeNameChange(){
+  document.getElementById('nameChangeOverlay').classList.remove('open');
+}
+
+document.addEventListener('click', function(e){
+  const overlay = document.getElementById('nameChangeOverlay');
+  if(e.target === overlay) closeNameChange();
+});
+
+function updateNameBarUI(){
+  const myName = shownName();
+  const nameBarTxt = document.getElementById('nameBarTxt');
+  const btn = document.getElementById('nameChangeBtn');
+  if(!nameBarTxt || !btn) return;
+  if(myName){
+    btn.style.display = '';
+    nameBarTxt.textContent = 'こんにちは、' + myName + 'さん';
+    const today = todayStr();
+    const lastChange = nameChangedToday() ? today : '';
+    if(lastChange === today){
+      btn.classList.add('disabled');
+      btn.textContent = '⏳ 本日変更済み';
+    } else {
+      btn.classList.remove('disabled');
+      btn.textContent = '✏️ 表示名を変更';
+    }
+  } else {
+    nameBarTxt.textContent = '';
+    btn.style.display = 'none';
+  }
+}
+
+const DAYS=['日','月','火','水','木','金','土'];
+function tick(){
+  const n=new Date();
+  document.getElementById('clockFace').textContent=
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('clockDate').textContent=
+    (n.getMonth()+1)+'月'+n.getDate()+'日（'+DAYS[n.getDay()]+'）';
+}
+tick(); setInterval(tick,1000);
+updateNameBarUI();
+applyModeUI();
+/* デザイン切り替え（選択は記憶される） */
+let design = lsGet('design_2')==='2' ? '2' : '1';
+function applyDesign(){
+  document.body.classList.toggle('d2', design==='2');
+  document.getElementById('designBtn').textContent='🎨 デザイン'+design;
+}
+function toggleDesign(){
+  design = design==='2' ? '1' : '2';
+  lsSet('design_2',design);
+  applyDesign();
+}
+applyDesign();
+/* 絵文字を線アイコンと切り替えられる形に包む（デザイン1は絵文字のまま） */
+const LINE_ICONS = {
+  '🔒':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  '🔓':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
+  '✏':'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  '🎨':'<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 8h8M12 12h9M12 16h8"/>',
+  '🛡':'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  '📢':'<path d="M3 10v4h4l9 5V5L7 10z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+  '⚠':'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
+  '⏳':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  '👤':'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  '✕':'<path d="M6 6l12 12M18 6L6 18"/>',
+  '▶':'<path d="M9 5l7 7-7 7"/>'
+};
+const ICON_RE = new RegExp('((?:'+Object.keys(LINE_ICONS).join('|')+')\\uFE0F?)','g');
+/* ユーザーが書いた文章（チャット・名前・お知らせ本文）は変えない */
+const ICON_SKIP = '.ic,script,style,textarea,#chatMsgs,#tickerWrap,#nameBarTxt,#ncCurrentName,.ann-text';
+function iconize(root){
+  const list=[];
+  if(root.nodeType===3) list.push(root);
+  else{
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(w.nextNode()) list.push(w.currentNode);
+  }
+  list.forEach(node=>{
+    const p=node.parentElement, text=node.nodeValue;
+    if(!p || p.closest(ICON_SKIP) || text.search(ICON_RE)<0) return;
+    const frag=document.createDocumentFragment();
+    text.split(ICON_RE).forEach((part,i)=>{
+      if(i%2===0){ if(part) frag.append(part); return; }
+      const s=document.createElement('span');
+      s.className='ic';
+      s.innerHTML='<span class="ic-emoji">'+part+'</span><svg viewBox="0 0 24 24" aria-hidden="true">'+LINE_ICONS[part.replace('\uFE0F','')]+'</svg>';
+      frag.append(s);
+    });
+    node.replaceWith(frag);
+  });
+}
+iconize(document.body);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(iconize))).observe(document.body,{childList:true,subtree:true});
+function applyGroupVis(){
+  const g=String(window.__grp||'');
+  document.querySelectorAll('.app-item[data-groups]').forEach(el=>{
+    el.classList.toggle('grp-ok', g!=='' && el.dataset.groups.split(',').includes(g));
+  });
+}
+
+function openChatPopup(){
+  if(window.resetChatUnread) window.resetChatUnread();
+  document.getElementById('chatPopup').classList.add('open');
+  const badge = document.getElementById('chatUnread');
+  badge.classList.remove('show');
+  badge.textContent = '0'; const m = document.getElementById('chatMsgs'); requestAnimationFrame(()=>{ m.scrollTop = m.scrollHeight; });
+  setTimeout(()=>{
+    const n = document.getElementById('chatName');
+    if(!n.value.trim()){ n.focus(); } else { document.getElementById('chatInput').focus(); }
+  }, 100);
+}
+function closeChatPopup(){
+  document.getElementById('chatPopup').classList.remove('open');
+}
+
+/* ── 広告対策（1）ポップアップ遮断：新規タブ・ウィンドウ・ページ乗っ取りを禁止（既定ON） ── */
+let popupBlock = lsGet('popupBlock_2')!=='off';
+function sandboxValue(){
+  const base='allow-forms allow-modals allow-pointer-lock allow-same-origin allow-scripts';
+  return popupBlock ? base : base+' allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation';
+}
+function applyPopUI(){
+  const sw=document.getElementById('popSwitch'); if(!sw) return;
+  sw.classList.toggle('on',popupBlock);
+  sw.setAttribute('aria-checked',popupBlock?'true':'false');
+  document.getElementById('popLbl').classList.toggle('active',popupBlock);
+}
+function togglePopupBlock(){
+  popupBlock=!popupBlock;
+  lsSet('popupBlock_2',popupBlock?'on':'off');
+  applyPopUI();
+  flashNotice(popupBlock?'🛡 ポップアップ遮断 ON（新しく開くタブから有効）':'🛡 ポップアップ遮断 OFF（新しく開くタブから有効）');
+}
+
+/* ── 広告対策（2）遷移ロック：別サイトへ自動遷移したら元のURLに戻す（既定ON） ── */
+let navLock = lsGet('navLock_2')!=='off';
+function applyLockUI(){
+  const b=document.getElementById('lockBtn'); if(!b) return;
+  b.style.opacity = navLock ? '1' : '.35';
+  b.title = navLock ? '遷移ロックON：別サイトへ移動したら元に戻します（クリックでOFF）' : '遷移ロックOFF（クリックでON）';
+}
+function toggleNavLock(){
+  navLock=!navLock;
+  lsSet('navLock_2',navLock?'on':'off');
+  tabs.forEach(t=>{ t.lockOff=false; t.rv=[]; });
+  applyLockUI();
+  flashNotice(navLock?'🔒 遷移ロック ON':'🔓 遷移ロック OFF');
+}
+function flashNotice(msg){
+  const d=document.createElement('div');
+  d.textContent=msg;
+  d.style.cssText='position:fixed;top:88px;left:50%;transform:translateX(-50%);z-index:900;background:rgba(44,44,46,.96);color:#fff;border:.5px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 16px;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.6);pointer-events:none;';
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2800);
+}
+function onFrameLoad(id){
+  const t=tabs.find(x=>x.id===id); if(!t||t.inpage) return;
+  const now=Date.now();
+  t.loads=(t.loads||0)+1;
+  const chain=t.lastLoad && now-t.lastLoad<2000;   // リダイレクトの連鎖は無視
+  t.lastLoad=now;
+  if(t.loads<=1||chain||!navLock||t.lockOff) return;
+  t.rv=(t.rv||[]).filter(x=>now-x<15000);
+  if(t.rv.length>=3){
+    t.lockOff=true;
+    flashNotice('何度も遷移するため、このタブのロックを解除しました');
+    return;
+  }
+  t.rv.push(now);
+  t.loads=0;
+  t.iframe.src=t.url;
+  flashNotice('別サイトへの移動を止めて、元のページに戻しました');
+}
+applyPopUI();
+applyLockUI();
+
+let tabs=[], activeId='home', cnt=0;
+
+function switchTab(id){
+  activeId=id;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tview').forEach(v=>v.classList.remove('active'));
+  if(id==='home'){
+    document.getElementById('homeTab').classList.add('active');
+    document.getElementById('homeV').classList.add('active');
+    setUrl('ホーム','');
+  }else{
+    const t=tabs.find(t=>t.id===id); if(!t) return;
+    t.el.classList.add('active'); t.view.classList.add('active');
+    setUrl(t.title,t.url);
+  }
+  syncDiv();
+  if(window.pingPresence) window.pingPresence();
+}
+
+function setUrl(title,url){
+  let host=url?url.replace(/^https?:\/{2}/,'').replace(/\/.*/,''):title;
+  if(host==='script.google.com') host=title;
+  document.getElementById('uDomain').textContent=host;
+  const t=tabs.find(t=>t.id===activeId);
+  document.getElementById('backBtn').disabled=!t||t.hist.length<=1;
+  document.getElementById('fwdBtn').disabled=!t||!t.fwd.length;
+}
+
+function openApp(url,title,iconId){
+  if(openMode==='blank'){ openBlank(url,title); return; }
+  const own=isOwnPage(url);
+  cnt++;
+  const id='T'+cnt;
+  const view=document.createElement('div');
+  view.className='tview iframe-v';
+  const fr=document.createElement('iframe');
+  /* 自分の GAS ページには sandbox を付けない（入れ子の GAS 画面が制限を引き継いで動かなくなるのを防ぐ） */
+  if(String(url).indexOf(GAS_EXEC)!==0){
+    fr.setAttribute('sandbox',sandboxValue());
+  }
+  fr.setAttribute('allow','fullscreen; autoplay; clipboard-write');
+  if(!own){ fr.addEventListener('load',()=>onFrameLoad(id)); fr.src=url; }
+  view.appendChild(fr);
+  document.getElementById('content').appendChild(view);
+
+  const el=document.createElement('div');
+  el.className='tab';
+  el.onclick=()=>switchTab(id);
+  el.innerHTML=
+    `<svg class="tab-fav" color="var(--t3)" width="13" height="13"><use href="#s-globe-sm"/></svg>`+
+    `<span class="tab-lbl">${esc(title)}</span>`+
+    `<button class="tab-x" onclick="closeTab(event,'${id}')">✕</button>`;
+  document.getElementById('dynTabs').appendChild(el);
+
+  tabs.push({id,title,url,el,view,iframe:fr,hist:[url],fwd:[],inpage:own});
+  setTimeout(()=>{const tb=document.getElementById('tabBar');tb.scrollLeft=tb.scrollWidth;},30);
+  switchTab(id);
+  if(own) loadOwnPage(id);
+}
+
+function closeTab(e,id){
+  e.stopPropagation();
+  const i=tabs.findIndex(t=>t.id===id); if(i<0) return;
+  tabs[i].el.remove(); tabs[i].view.remove(); tabs.splice(i,1);
+  if(activeId===id) switchTab(tabs.length?tabs[Math.max(0,i-1)].id:'home');
+  syncDiv();
+}
+function syncDiv(){
+  document.getElementById('tabDiv').style.display=tabs.length?'':'none';
+}
+function goBack(){
+  const t=tabs.find(t=>t.id===activeId); if(!t||t.hist.length<=1) return;
+  t.fwd.push(t.hist.pop());
+  const u=t.hist[t.hist.length-1]; t.loads=0; t.iframe.src=u; t.url=u; setUrl(t.title,u);
+}
+function goFwd(){
+  const t=tabs.find(t=>t.id===activeId); if(!t||!t.fwd.length) return;
+  const u=t.fwd.pop(); t.hist.push(u); t.loads=0; t.iframe.src=u; t.url=u; setUrl(t.title,u);
+}
+function reloadCur(){
+  if(activeId==='home') return;
+  const t=tabs.find(t=>t.id===activeId); if(!t) return; if(t.inpage) loadOwnPage(t.id); else { t.loads=0; t.lockOff=false; t.iframe.src=t.url; }
+}
+document.getElementById('newTabBtn').addEventListener('click',()=>{
+  const u=(prompt('URLを入力 (例: google.com)')||'').trim(); if(!u) return;
+  const full=/^https?:\/{2}/.test(u)?u:'https:'+'/'+'/'+u;
+  openApp(full,full.replace(/^https?:\/{2}/,'').split('/')[0],'s-globe');
+});
+
+document.addEventListener('keydown',e=>{
+  const k=(e.key||'').toLowerCase();
+  if(e.ctrlKey&&k==='u'){e.preventDefault();hidePanel();}
+  if(e.ctrlKey&&k==='w'){e.preventDefault();if(activeId!=='home'&&tabs.length)closeTab({stopPropagation:()=>{}},activeId);}
+  if(e.key==='F11'){e.preventDefault();toggleFullscreen();}
+  if(e.key==='Escape'){
+    document.getElementById('imgLightbox').classList.remove('open');
+    if(window.closeAnnouncements) window.closeAnnouncements();
+    closeNameChange();
+  }
+});
+
+function hidePanel(){
+  /* GAS では親ページの中身に触れないため、メッセージで index.html に依頼する */
+  try{
+    let w=window;
+    while(w!==w.top){ w=w.parent; w.postMessage({type:'close-panel'},'*'); }
+  }catch(e){}
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+</script>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import{getFirestore,collection,query,orderBy,limit,onSnapshot,doc,getDocs,getDoc,where,
+  updateDoc,setDoc,deleteDoc,addDoc,serverTimestamp,runTransaction,writeBatch,arrayUnion,arrayRemove,deleteField}
+  from"https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+const db=getFirestore(initializeApp({
+  apiKey:"AIzaSyDmv5WbPp6298HNLSOa6h0AMuieM0H6l1s",
+  authDomain:"fir-66339.firebaseapp.com",
+  projectId:"fir-66339",
+  storageBucket:"fir-66339.firebasestorage.app",
+  messagingSenderId:"876017617963",
+  appId:"1:876017617963:web:5ba304f8f6e0d9dff0ae6e"
+},"peji_main"));
+
+const LS_KEY='au2_username';
+let myName=lsGet(LS_KEY)||"";
+let myDocId=null;
+let myMatchedBy='name';
+
+/* ━━━ presence_2（オンライン人数） ━━━ */
+function makePresenceId(){
+  if(myName) return 'u_'+encodeURIComponent(myName);        // 名前に '/' が入っても安全
+  let a=lsGet('anonPresenceId');                            // 未ログインは端末ごとの固定ID
+  if(!a){ a='anon_'+Math.random().toString(36).slice(2,10); lsSet('anonPresenceId',a); }
+  return a;
+}
+let presenceRef=doc(db,'presence_2',makePresenceId());
+
+async function findMyDocId(){
+  if(!myName) return null;
+  if(myDocId) return myDocId;
+  const sv=(lsGet('au2_docId')||'').split('\n');
+  if(sv[1] && sv[0]===myName){ myDocId=sv[1]; return myDocId; }
+  try{
+    let snap=await getDocs(query(collection(db,'users'),where('name','==',myName)));
+    if(snap.empty){
+      snap=await getDocs(query(collection(db,'users'),where('username','==',myName)));
+      if(!snap.empty) myMatchedBy='username';
+    }
+    if(!snap.empty){ myDocId=snap.docs[0].id; lsSet('au2_docId',myName+'\n'+myDocId); return myDocId; }
+  }catch(e){}
+  return null;
+}
+
+function currentViewTitle(){
+  try{
+    if(activeId==='home') return 'ホーム';
+    const t=tabs.find(x=>x.id===activeId);
+    return t?String(t.title).slice(0,30):'ホーム';
+  }catch(e){ return ''; }
+}
+let lastUserWrite=0, pingT=null;
+async function heartbeatAll(){
+  const id=await findMyDocId();
+  try{
+    await setDoc(presenceRef,{
+      name:myName, uid:id||null,
+      away:document.visibilityState!=='visible',
+      view:currentViewTitle(),
+      ts:serverTimestamp(), localTs:Date.now()
+    },{merge:true});
+  }catch(e){}
+  if(id && Date.now()-lastUserWrite>120000){
+    lastUserWrite=Date.now();
+    try{ await updateDoc(doc(db,'users',id),{lastSeen:serverTimestamp()}); }catch(e){}
+  }
+}
+window.pingPresence=function(){ clearTimeout(pingT); pingT=setTimeout(heartbeatAll,1200); };
+
+let hbTimer=null;
+function startHeartbeat(){
+  if(hbTimer) return;
+  hbTimer=setInterval(heartbeatAll,30000);
+  heartbeatAll();
+}
+function leavePresence(){
+  clearInterval(hbTimer); hbTimer=null;
+  if(myDocId) updateDoc(doc(db,'users',myDocId),{lastSeen:serverTimestamp()}).catch(()=>{});
+  deleteDoc(presenceRef).catch(()=>{});
+}
+startHeartbeat();
+document.addEventListener('visibilitychange',()=>{ heartbeatAll(); });
+window.addEventListener('pagehide',leavePresence);
+window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(bfcache)復帰時に再開
+
+(async()=>{
+  const id=await findMyDocId();
+  if(!id){ location.replace(LOGIN_URL); return; }
+  onSnapshot(doc(db,'users',id),s=>{
+    if(!s.exists() || s.data().status!=='ok'){
+      lsSet('au2_docId','');
+      location.replace(LOGIN_URL);
+      return;
+    }
+    const d=s.data();
+    window.__ncAt=d.nameChangedAt||'';
+    window.__grp=d.group||'';
+    applyGroupVis();
+    updateChatAdmin();
+    if(window.refreshAnn) window.refreshAnn();
+    if(d.name && d.name!==shownName()){
+      if(myMatchedBy==='name'){ lsSet(LS_KEY,d.name); lsSet('au2_docId',d.name+'\n'+id); myName=d.name; }
+      else lsSet('au2_displayName',d.name);
+      if(chatNameEl.value.trim()===savedChatName){ chatNameEl.value=d.name; lsSet('chatName',d.name); applyChatState(); }
+    }
+    updateNameBarUI();
+  });
+})();
+
+let presenceDocs=[];
+function renderOnline(){
+  const limitMs=Date.now()-90*1000;
+  const n=presenceDocs.filter(d=>{
+    const t=(d.ts&&d.ts.seconds) ? d.ts.seconds*1000 : d.localTs;
+    return t && t>limitMs;
+  }).length;
+  document.getElementById('onlineCnt').textContent=n;
+}
+onSnapshot(collection(db,'presence_2'),snap=>{
+  presenceDocs=snap.docs.map(d=>d.data());
+  renderOnline();
+},err=>{ console.error('presence_2',err); document.getElementById('onlineCnt').textContent='–'; });
+setInterval(renderOnline,10000);
+
+/* ━━━ 表示名変更（Firestore） ━━━ */
+window.submitNameChange=async function(){
+  const btn=document.getElementById('ncSubmitBtn');
+  const errEl=document.getElementById('nameChangeErr');
+  const newName=document.getElementById('nameChangeInput').value.trim();
+  const oldName=lsGet('au2_displayName')||lsGet(LS_KEY)||'';
+  errEl.textContent='';
+  if(!newName){ errEl.textContent='表示名を入力してください'; return; }
+  if(newName===oldName){ errEl.textContent='現在と同じ名前です'; return; }
+  if(newName.length>20){ errEl.textContent='20文字以内で入力してください'; return; }
+  btn.disabled=true; btn.textContent='確認中...';
+  try{
+    const docId=await findMyDocId();
+    if(!docId){ errEl.textContent='ユーザーデータが見つかりません'; return; }
+    const cur=(await getDoc(doc(db,'users',docId))).data()||{};
+    const today=todayStr();
+    if(cur.nameChangedAt===today){
+      window.__ncAt=today; updateNameBarUI();
+      errEl.textContent='本日はすでに変更済みです'; return;
+    }
+    const dupSnap=await getDocs(query(collection(db,'users'),where('name','==',newName)));
+    if(dupSnap.docs.some(d=>d.id!==docId)){ errEl.textContent='その表示名は既に使われています'; return; }
+    await updateDoc(doc(db,'users',docId),{
+      name:newName,nameChangedAt:today,
+      nameChangeHistory:(cur.nameChangeHistory||[]).concat([{from:cur.name||oldName,to:newName,date:today}]).slice(-10)
+    });
+    window.__ncAt=today;
+    lsSet('nameChangedDate_2',today);
+    if(myMatchedBy==='name'){
+      lsSet(LS_KEY,newName);
+      const oldRef=presenceRef;
+      myName=newName;
+      presenceRef=doc(db,'presence_2',makePresenceId());
+      deleteDoc(oldRef).catch(()=>{});
+    }else{
+      lsSet('au2_displayName',newName);
+    }
+    if(chatNameEl.value.trim()===oldName){ chatNameEl.value=newName; lsSet('chatName',newName); applyChatState(); }
+    heartbeatAll();
+    closeNameChange(); updateNameBarUI();
+  }catch(e){
+    errEl.textContent='エラー: '+e.message;
+  }finally{
+    btn.disabled=false; btn.textContent='変更する';
+  }
+};
+
+/* ━━━ チャット（chat_2 コレクション） ━━━ */
+const savedChatName=lsGet('chatName')||(myName||'名無し');
+const chatNameEl=document.getElementById('chatName');
+const chatInputEl=document.getElementById('chatInput');
+const chatSendEl=document.getElementById('chatSend');
+chatNameEl.value=savedChatName;
+function getChatName(){ return chatNameEl.value.trim()||savedChatName; }
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* 閉鎖／BAN の状態をひとつの関数で反映（解除もリロード不要） */
+let chatClosed=false, chatBanned=[];
+function applyChatState(){
+  chatInputEl.style.color='';
+  if(chatClosed){
+    chatInputEl.disabled=true; chatSendEl.disabled=true; chatNameEl.disabled=true;
+    chatInputEl.placeholder='【チャット閉鎖中】'; chatInputEl.style.color='#ffb300';
+  }else if(chatBanned.includes(getChatName())){
+    chatInputEl.disabled=true; chatSendEl.disabled=true; chatNameEl.disabled=false;
+    chatInputEl.placeholder='【BANされています】'; chatInputEl.style.color='var(--red)';
+  }else{
+    chatInputEl.disabled=false; chatSendEl.disabled=false; chatNameEl.disabled=false;
+    chatInputEl.placeholder='メッセージ...';
+  }
+}
+function flashInput(msg,color,ms){
+  chatInputEl.style.borderColor=color; chatInputEl.style.color=color; chatInputEl.placeholder=msg;
+  setTimeout(()=>{ chatInputEl.style.borderColor=''; applyChatState(); },ms);
+}
+chatNameEl.addEventListener('change',()=>{
+  const n=chatNameEl.value.trim();
+  if(n) lsSet('chatName',n);
+  applyChatState();
+});
+
+let ngWordsList=[];
+onSnapshot(doc(db,'config','ngWords'),snap=>{ ngWordsList=snap.exists()?(snap.data().words||[]):[]; renderChatAdmin(); });
+
+let commandsList=[];
+onSnapshot(doc(db,'config','commands'),snap=>{
+  if(snap.exists()){ const d=snap.data(); commandsList=d.list||d.commands||[]; }
+  else commandsList=[];
+});
+
+let tickerSpeed=15;
+onSnapshot(doc(db,'config','chatSettings_2'),snap=>{
+  if(!snap.exists()) return;
+  const data=snap.data();
+  if(data.tickerSpeed) tickerSpeed=Number(data.tickerSpeed)||15;
+  chatClosed=!!data.closed;
+  chatBanned=data.banned||[];
+  applyChatState();
+  renderChatAdmin();
+});
+
+async function sendMsg(){
+  const text=chatInputEl.value.trim();
+  if(!text||chatInputEl.disabled) return;
+
+  if(text.startsWith('/')){
+    const cmdKey=text.slice(1).toLowerCase().trim();
+    let latestCmds=commandsList;
+    try{
+      const snap=await getDoc(doc(db,'config','commands'));
+      if(snap.exists()){ const d=snap.data(); latestCmds=d.list||d.commands||[]; }
+    }catch(e){}
+    const cmd=latestCmds.find(c=>c.key&&c.key.toLowerCase()===cmdKey);
+    chatInputEl.value='';
+    if(cmd){
+      try{
+        await addDoc(collection(db,'chat_2'),{name:cmd.name||'BOT',text:cmd.message||cmd.text||'',ts:serverTimestamp()});
+      }catch(e){ chatInputEl.value=text; flashInput('⚠ 送信に失敗しました','var(--red)',2500); }
+    }else{
+      flashInput('⚠ /'+cmdKey+' は未登録','#ffb300',3000);
+    }
+    return;
+  }
+
+  if(ngWordsList.some(w=>w&&text.toLowerCase().includes(w.toLowerCase()))){
+    chatInputEl.value='';
+    flashInput('⚠ NGワードが含まれています','var(--red)',2500);
+    return;
+  }
+
+  chatInputEl.value='';
+  try{
+    const reply=replyTo; setReply(null);
+    await addDoc(collection(db,'chat_2'),{name:getChatName(),text:text,ts:serverTimestamp(),cid:clientId,...(myDocId&&{uid:myDocId}),...(reply&&{reply})});
+    const hit=kwList.find(k=>k.key&&text.toLowerCase().includes(k.key.toLowerCase()));
+    if(hit) await addDoc(collection(db,'chat_2'),{name:hit.name||'BOT',text:hit.reply,ts:serverTimestamp()}).catch(e=>console.error('bot',e));
+  }catch(e){
+    chatInputEl.value=text;                         // 失敗したら入力を戻す
+    flashInput('⚠ 送信に失敗しました','var(--red)',2500);
+  }
+}
+chatInputEl.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229) sendMsg();   // IME の変換確定 Enter は無視
+});
+chatSendEl.addEventListener('click',sendMsg);
+
+/* ━━━ 画像送信（グループ5のみ） ━━━ */
+const imgFileEl=document.getElementById('chatImgFile');
+const chatListEl=document.getElementById('chatMsgs');
+function shrinkImage(file){
+  return new Promise((ok,ng)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const c=document.createElement('canvas');
+      let max=800, out;
+      do{
+        const r=Math.min(1,max/Math.max(img.width,img.height));
+        c.width=Math.max(1,Math.round(img.width*r));
+        c.height=Math.max(1,Math.round(img.height*r));
+        const x=c.getContext('2d');
+        x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+        x.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',0.7);
+        max*=0.75;
+      }while(out.length>200000 && max>200);
+      ok(out);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); ng(new Error('image')); };
+    img.src=url;
+  });
+}
+async function sendImage(file){
+  if(!file||!file.type.startsWith('image/')||chatInputEl.disabled) return;
+  if(!isChatAdmin()){ flashNotice('⚠ 写真を送れるのはグループ5だけです'); return; }
+  if(!confirm('この画像を送信しますか？')) return;
+  try{
+    const image=await shrinkImage(file);
+    await addDoc(collection(db,'chat_2'),{name:getChatName(),text:'📷 画像',image,ts:serverTimestamp(),cid:clientId,...(myDocId&&{uid:myDocId})});
+  }catch(e){ console.error(e); flashInput('⚠ 画像を送信できません','var(--red)',2500); }
+}
+document.getElementById('chatImgBtn').onclick=()=>{ if(!chatInputEl.disabled) imgFileEl.click(); };
+imgFileEl.onchange=()=>{ sendImage(imgFileEl.files[0]); imgFileEl.value=''; };
+chatInputEl.addEventListener('paste',e=>{
+  const item=[...e.clipboardData.items].find(i=>i.type.startsWith('image/'));
+  if(item){ e.preventDefault(); sendImage(item.getAsFile()); }
+});
+chatListEl.addEventListener('load',()=>{ chatListEl.scrollTop=chatListEl.scrollHeight; },true);
+/* ━━━ 返信・コピー・送信取消・既読 ━━━ */
+let clientId=lsGet('chat2_cid');
+if(!clientId){ clientId='c_'+Date.now().toString(36)+Math.random().toString(36).slice(2); lsSet('chat2_cid',clientId); }
+let lastMsgs=[], replyTo=null, menuMsg=null, pubReads=new Map(), sentRead=0;
+const chatMenuEl=document.getElementById('chatMenu');
+const msOf=m=>m.ts?m.ts.toMillis():0;
+const isOwn=m=>m.cid===clientId||(!!myDocId&&m.uid===myDocId);
+const canCancel=m=>!m.deleted&&!!m.ts&&isOwn(m)&&Date.now()-msOf(m)<=2*60*60*1000;
+
+function setReply(m){
+  replyTo=m?{id:m.id,name:m.name||'不明',text:String(m.text).slice(0,60)}:null;
+  document.getElementById('chatReplyText').textContent=replyTo?'↩ '+replyTo.name+': '+replyTo.text:'';
+  document.getElementById('chatReply').hidden=!replyTo;
+}
+document.getElementById('chatReplyClose').onclick=()=>setReply(null);
+
+chatListEl.addEventListener('click',e=>{
+  const b=e.target.closest('.cm-bub');
+  if(!b||String(getSelection())) return;
+  menuMsg=lastMsgs.find(m=>m.id===b.dataset.id);
+  if(!menuMsg) return;
+  document.getElementById('cmZoom').hidden=!menuMsg.image;
+  document.getElementById('cmCancel').hidden=!canCancel(menuMsg);
+  chatMenuEl.hidden=false;
+});
+chatMenuEl.addEventListener('click',async e=>{
+  const act=e.target.dataset.act, m=menuMsg;
+  chatMenuEl.hidden=true;
+  if(!m) return;
+  if(act==='reply'){ setReply(m); chatInputEl.focus(); }
+  if(act==='copy'){
+    try{ await navigator.clipboard.writeText(m.text); flashNotice('コピーしました'); }
+    catch(err){ flashNotice('⚠ コピーできません'); }
+  }
+  if(act==='zoom'){
+    document.getElementById('imgLightboxImg').src=m.image;
+    document.getElementById('imgLightbox').classList.add('open');
+  }
+  if(act==='cancel'&&confirm('送信を取り消しますか？')){
+    if(!canCancel(m)){ flashNotice('⚠ 2時間を過ぎたため取り消せません'); return; }
+    try{
+      await updateDoc(doc(db,'chat_2',m.id),{deleted:true,text:(m.name||'不明')+'がメッセージの送信を取り消しました。',reply:deleteField(),image:deleteField()});
+    }catch(err){ console.error(err); flashNotice('⚠ 取り消せませんでした'); }
+  }
+});
+
+function paintReads(){
+  const me=myDocId||clientId;
+  chatListEl.querySelectorAll('.cm-read').forEach(s=>{
+    const at=Number(s.dataset.at);
+    const n=[...pubReads].filter(([id,v])=>id!==me&&v>=at).length;
+    s.textContent=at&&n?'既読 '+n:'';
+  });
+}
+async function markRead(){
+  if(document.visibilityState!=='visible'||!document.getElementById('chatPopup').classList.contains('open')) return;
+  const latest=Math.max(0,...lastMsgs.map(msOf));
+  if(latest<=sentRead) return;
+  sentRead=latest;
+  const id=(await findMyDocId())||clientId;
+  setDoc(doc(db,'pubread_2',id),{at:latest}).catch(e=>{ sentRead=0; console.error('pubread_2',e); });
+}
+new MutationObserver(markRead).observe(document.getElementById('chatPopup'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',markRead);
+onSnapshot(collection(db,'pubread_2'),s=>{
+  pubReads=new Map(s.docs.map(d=>[d.id,d.data().at||0]));
+  paintReads();
+},e=>console.error('pubread_2',e));
+
+/* ━━━ チャット管理（グループ5のみ） ━━━ */
+const chatPopupEl=document.getElementById('chatPopup');
+let kwList=[];
+onSnapshot(doc(db,'config','keywords_2'),s=>{ kwList=s.exists()?(s.data().list||[]):[]; renderChatAdmin(); });
+function isChatAdmin(){ return String(window.__grp||'')==='5'; }
+function updateChatAdmin(){
+  chatPopupEl.classList.toggle('can-admin',isChatAdmin());
+  document.getElementById('chatImgBtn').hidden=!isChatAdmin();
+  if(!isChatAdmin()) chatPopupEl.classList.remove('admin');
+  renderChatAdmin();
+}
+function renderChatAdmin(){
+  if(!isChatAdmin()) return;
+  const tags=(id,list,type)=>{
+    document.getElementById(id).innerHTML=list.map((v,i)=>
+      '<button type="button" data-type="'+type+'" data-i="'+i+'">'+escHtml(v)+' ×</button>').join('');
+  };
+  document.getElementById('caClosed').checked=chatClosed;
+  tags('caBan',chatBanned,'ban');
+  tags('caNg',ngWordsList,'ng');
+  tags('caKw',kwList.map(k=>k.key+' → '+k.reply),'kw');
+}
+async function adminRun(fn){
+  if(!isChatAdmin()) return false;
+  try{ await fn(); return true; }
+  catch(e){ console.error(e); flashNotice('⚠ 保存・削除に失敗しました'); return false; }
+}
+const saveConfig=(id,data)=>setDoc(doc(db,'config',id),data,{merge:true});
+document.getElementById('chatAdminBtn').onclick=()=>{ chatPopupEl.classList.toggle('admin'); renderChatAdmin(); };
+document.getElementById('caClosed').onchange=e=>adminRun(()=>saveConfig('chatSettings_2',{closed:e.target.checked}));
+chatPopupEl.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const {add,type,i,del}=b.dataset;
+  const val=id=>document.getElementById(id).value.trim();
+  const clear=id=>{ document.getElementById(id).value=''; };
+  if(add==='ban'&&val('caBanIn')){
+    if(await adminRun(()=>saveConfig('chatSettings_2',{banned:arrayUnion(val('caBanIn'))}))) clear('caBanIn');
+  }
+  if(add==='ng'&&val('caNgIn')){
+    if(await adminRun(()=>saveConfig('ngWords',{words:arrayUnion(val('caNgIn'))}))) clear('caNgIn');
+  }
+  if(add==='kw'&&val('caKey')&&val('caReply')){
+    const key=val('caKey');
+    const list=kwList.filter(k=>k.key.toLowerCase()!==key.toLowerCase()).concat({key,reply:val('caReply'),name:val('caName')});
+    if(await adminRun(()=>saveConfig('keywords_2',{list}))){ clear('caKey'); clear('caReply'); }
+  }
+  if(type==='ban') adminRun(()=>saveConfig('chatSettings_2',{banned:arrayRemove(chatBanned[i])}));
+  if(type==='ng') adminRun(()=>saveConfig('ngWords',{words:arrayRemove(ngWordsList[i])}));
+  if(type==='kw') adminRun(()=>saveConfig('keywords_2',{list:kwList.filter((_,n)=>n!=i)}));
+  if(del&&confirm('このメッセージを削除しますか？')) adminRun(()=>deleteDoc(doc(db,'chat_2',del)));
+  if(b.id==='caDelAll'&&confirm('全メッセージを削除します。元に戻せません。')){
+    adminRun(async()=>{
+      const snap=await getDocs(collection(db,'chat_2'));
+      for(let n=0;n<snap.docs.length;n+=400){
+        const batch=writeBatch(db);
+        snap.docs.slice(n,n+400).forEach(d=>batch.delete(d.ref));
+        await batch.commit();
+      }
+    });
+  }
+});
+
+/* ━━━ テロップシステム（フレームレート非依存） ━━━ */
+const tickerInner=document.getElementById('tickerInner');
+const tickerItems=[];
+let tickerRAF=null, tickerLastTs=0;
+function getTickerW(){ return tickerInner.parentElement?tickerInner.parentElement.offsetWidth:200; }
+
+function tickerLoop(ts){
+  const dt=tickerLastTs?Math.min(ts-tickerLastTs,100):16.7;   // 非表示から復帰した時のワープ防止
+  tickerLastTs=ts;
+  const pxPerMs=(getTickerW()+600)/(tickerSpeed*1000);
+  for(let i=tickerItems.length-1;i>=0;i--){
+    const item=tickerItems[i];
+    item.x-=pxPerMs*dt;
+    item.el.style.transform='translateX('+item.x+'px) translateY(-50%)';
+    if(item.x+item.el.offsetWidth<-10){ item.el.remove(); tickerItems.splice(i,1); }
+  }
+  if(tickerItems.length){ tickerRAF=requestAnimationFrame(tickerLoop); }
+  else { tickerRAF=null; tickerLastTs=0; }
+}
+function launchTicker(text,delayX=0){
+  const span=document.createElement('span');
+  span.className='ticker-text';
+  span.textContent=text;
+  tickerInner.appendChild(span);
+  const startX=getTickerW()+delayX;
+  span.style.transform='translateX('+startX+'px) translateY(-50%)';
+  tickerItems.push({el:span,x:startX});
+  if(!tickerRAF) tickerRAF=requestAnimationFrame(tickerLoop);
+}
+
+/* ━━━ チャット表示（新着は docChanges で判定。50件到達後も動く） ━━━ */
+let chatInitialized=false, unread=0;
+window.resetChatUnread=()=>{ unread=0; };
+const msgsEl=document.getElementById('chatMsgs');
+const q2=query(collection(db,'chat_2'),orderBy('ts','desc'),limit(50));
+onSnapshot(q2,snap=>{
+  const msgs=[];
+  snap.forEach(d=>msgs.push({id:d.id,...d.data()}));
+  msgs.reverse();
+  lastMsgs=msgs;
+
+  const nearBottom=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight<40;
+  let prevDay='', prevName=null;
+  msgsEl.innerHTML=msgs.map(m=>{
+    const isMe=m.cid?isOwn(m):m.name===getChatName();
+    const d=m.ts?new Date(m.ts.seconds*1000):new Date();
+    const time=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+    const day=d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});
+    let sep='';
+    if(day!==prevDay){ sep='<div class="cm-sys">'+day+'</div>'; prevDay=day; prevName=null; }
+    const del='<button type="button" class="chat-del" data-del="'+escHtml(m.id)+'">🗑</button>';
+    if(m.deleted){ prevName=null; return sep+'<div class="cm-sys">'+escHtml(m.text)+' '+del+'</div>'; }
+    const first=m.name!==prevName;
+    prevName=m.name;
+    const body=/^data:image\//.test(m.image||'')?'<img class="chat-msg-img" alt="画像" src="'+escHtml(m.image)+'">':escHtml(m.text);
+    const avatar=isMe?'':'<div class="cm-av'+(first?'':' blank')+'">'+(first?escHtml(String(m.name||'?').charAt(0).toUpperCase()):'')+'</div>';
+    const name=(!isMe&&first)?'<div class="cm-name">'+escHtml(m.name)+'</div>':'';
+    return sep+'<div class="chat-msg '+(isMe?'me':'other')+(first?' first':'')+'">'+avatar
+      +'<div class="cm-col">'+name+'<div class="cm-line"><div class="cm-bub" data-id="'+escHtml(m.id)+'">'
+      +(m.reply?'<div class="cm-quote"><b>'+escHtml(m.reply.name)+'</b><br>'+escHtml(msgs.some(x=>x.id===m.reply.id&&x.deleted)?'取り消されたメッセージ':m.reply.text)+'</div>':'')
+      +body+'</div>'
+      +'<span class="chat-msg-time">'+(isMe?'<span class="cm-read" data-at="'+msOf(m)+'"></span>':'')+time+'</span>'+del+'</div></div></div>';
+  }).join('');
+  paintReads(); markRead();
+  msgsEl.scrollTop=msgsEl.scrollHeight; requestAnimationFrame(()=>{ msgsEl.scrollTop=msgsEl.scrollHeight; });
+
+  if(chatInitialized){
+    const added=snap.docChanges().filter(c=>c.type==='added').map(c=>c.doc.data()).reverse();
+    added.forEach((m,i)=>launchTicker(m.name+': '+m.text,i*240));
+    if(added.length&&!document.getElementById('chatPopup').classList.contains('open')){
+      unread+=added.length;
+      const badge=document.getElementById('chatUnread');
+      badge.textContent=unread>9?'9+':unread;
+      badge.classList.add('show');
+    }
+  }
+  chatInitialized=true;
+},err=>console.error('chat_2',err));
+
+/* ━━━ お知らせ（config/announcements_2） ━━━
+   kanri2.html の「お知らせ発信」から投稿する。Firestore の config/announcements_2 に配列 list が保存される:
+     list: [ { title:"…", body:"…", date:"2026-11-03", important:true, url:"https://…" }, … ]
+   title / body 以外は省略可。date の新しい順に表示。
+   id は kanri 側が自動で付ける（既読管理に使用）。 */
+const ANN_AUTO_OPEN='unread';          // 'unread' = 未読があれば起動時に表示 / 'always' = 毎回表示 / 'never' = 自動表示なし
+const LS_ANN='annRead_2';
+let annItems=[], annFirst=true, annRaw=[];
+function annForMe(a){ return !Array.isArray(a.to)||!a.to.length||!!(myDocId&&a.to.includes(myDocId)); }
+window.refreshAnn=function(){
+  annItems=annRaw.filter(a=>a&&(a.title||a.body)&&annForMe(a)).map(a=>({...a}));
+  annItems.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  renderAnnBadge();
+  if(document.getElementById('annOverlay').classList.contains('open')) renderAnnList(annReadSet());
+};
+
+function annId(a){ return a.id?String(a.id):(a.date||'')+'|'+(a.title||''); }
+function annReadSet(){ try{ return new Set(JSON.parse(lsGet(LS_ANN)||'[]')); }catch(e){ return new Set(); } }
+function annSaveRead(set){ lsSet(LS_ANN,JSON.stringify([...set].slice(-200))); }
+function annUnreadCount(){ const r=annReadSet(); return annItems.filter(a=>!r.has(annId(a))).length; }
+
+function renderAnnBadge(){
+  const n=annUnreadCount();
+  const b=document.getElementById('annBadge');
+  b.textContent=n>9?'9+':n;
+  b.classList.toggle('show',n>0);
+}
+
+/* ── アンケート（1ユーザー1回） ──
+   お知らせに poll:{options:['A','B']} があるとアンケートになる。
+   popup:true = 開いたら全員に表示（アンケートは回答するまで） / popup:false = 自動表示しない
+   回答は pollVotes_2/「お知らせID__ユーザーID」に保存 */
+const annVotes=new Map();                      // お知らせID -> 回答（未回答は null）
+function annOptions(a){ return a.poll&&Array.isArray(a.poll.options)?a.poll.options.filter(Boolean).map(String):[]; }
+async function annVoteRef(a){
+  const uid=await findMyDocId();
+  return uid?doc(db,'pollVotes_2',encodeURIComponent(annId(a))+'__'+uid):null;
+}
+async function annMyVote(a){
+  const id=annId(a);
+  if(annVotes.get(id)) return annVotes.get(id);
+  const ref=await annVoteRef(a);
+  if(!ref) return undefined;                   // 未ログイン
+  const s=await getDoc(ref);
+  const v=s.exists()?s.data().answer:null;
+  annVotes.set(id,v);
+  return v;
+}
+async function renderPoll(a,el){
+  const note=t=>{ const n=document.createElement('div'); n.className='ann-poll-note'; n.textContent=t; el.appendChild(n); };
+  el.textContent='読み込み中…';
+  let mine;
+  try{ mine=await annMyVote(a); }
+  catch(e){ console.error('poll',e); el.textContent='アンケートを読み込めませんでした'; return; }
+  el.textContent='';
+  if(mine===undefined){ note('回答するにはログインが必要です'); return; }
+  annOptions(a).forEach(opt=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=opt; b.disabled=mine!==null;
+    b.onclick=async()=>{
+      if(!confirm('「'+opt+'」で回答しますか？\n回答は1回だけで、変更できません。')) return;
+      el.querySelectorAll('button').forEach(x=>x.disabled=true);
+      try{
+        const ref=await annVoteRef(a);
+        await runTransaction(db,async tx=>{
+          if((await tx.get(ref)).exists()) return;          // 回答済みなら上書きしない
+          tx.set(ref,{pollId:annId(a),answer:opt,name:myName,uid:myDocId,ts:serverTimestamp()});
+        });
+      }catch(e){ console.error('poll',e); alert('送信できませんでした'); }
+      renderPoll(a,el);
+    };
+    el.appendChild(b);
+  });
+  if(mine!==null) note('回答済み：'+mine);
+}
+async function annNeedsPopup(){
+  for(const a of annItems){
+    if(a.popup!==true) continue;
+    if(!annOptions(a).length) return true;
+    try{ if((await annMyVote(a))===null) return true; }catch(e){ console.error('poll',e); }
+  }
+  return false;
+}
+
+function renderAnnList(readSet){
+  const box=document.getElementById('annList');
+  box.textContent='';
+  if(!annItems.length){
+    const e=document.createElement('div'); e.className='ann-empty'; e.textContent='お知らせはありません';
+    box.appendChild(e); return;
+  }
+  annItems.forEach(a=>{
+    const id=annId(a);
+    const item=document.createElement('div');
+    item.className='ann-item'+(a.important?' important':'');
+
+    const head=document.createElement('button');
+    head.type='button'; head.className='ann-head';
+    const dot=document.createElement('span'); dot.className='ann-dot'+(readSet.has(id)?' read':'');
+    const ttl=document.createElement('span'); ttl.className='ann-title'; ttl.textContent=(Array.isArray(a.to)&&a.to.length?'👤 ':'')+(a.important?'⚠️ ':'')+(a.title||'(無題)');
+    const dt=document.createElement('span'); dt.className='ann-date'; dt.textContent=a.date||'';
+    const chev=document.createElement('span'); chev.className='ann-chev'; chev.textContent='▶';
+    head.append(dot,ttl,dt,chev);
+
+    const body=document.createElement('div'); body.className='ann-body';
+    const txt=document.createElement('div'); txt.className='ann-text'; txt.textContent=a.body||'';
+    body.appendChild(txt);
+    if(a.image&&/^(https?:\/\/|data:image\/)/i.test(a.image)){
+      const im=document.createElement('img');
+      im.className='ann-img'; im.loading='lazy'; im.alt='';
+      im.src=a.image;
+      im.onclick=()=>{
+        document.getElementById('imgLightboxImg').src=a.image;
+        document.getElementById('imgLightbox').classList.add('open');
+      };
+      im.onerror=()=>im.remove();
+      body.appendChild(im);
+    }
+    if(a.url&&/^https?:\/\//i.test(a.url)){
+      const go=document.createElement('button');
+      go.type='button'; go.className='ann-go'; go.textContent='開く';
+      go.onclick=()=>{ closeAnnouncements(); openApp(a.url,a.title||'お知らせ','s-globe'); };
+      body.appendChild(go);
+    }
+    if(annOptions(a).length){
+      const pl=document.createElement('div'); pl.className='ann-poll';
+      body.appendChild(pl);
+      renderPoll(a,pl);
+      if(a.popup===true) item.classList.add('open');
+    }
+
+    head.onclick=()=>{
+      const open=item.classList.toggle('open');
+      if(open){
+        dot.classList.add('read');
+        const r=annReadSet(); r.add(id); annSaveRead(r); renderAnnBadge();
+      }
+    };
+    item.append(head,body);
+    box.appendChild(item);
+  });
+}
+
+window.openAnnouncements=function(){
+  renderAnnList(annReadSet());                         // 開いた時点の未読を ● で表示
+  document.getElementById('annList').scrollTop=0;
+  document.getElementById('annOverlay').classList.add('open');
+};
+window.closeAnnouncements=function(){
+  const ov=document.getElementById('annOverlay');
+  if(!ov.classList.contains('open')) return;
+  ov.classList.remove('open');
+  const r=annReadSet();                                // 閉じたら表示済みとして全て既読に
+  annItems.forEach(a=>r.add(annId(a)));
+  annSaveRead(r);
+  renderAnnBadge();
+};
+document.getElementById('annOverlay').addEventListener('click',e=>{
+  if(e.target===e.currentTarget) closeAnnouncements();
+});
+
+onSnapshot(doc(db,'config','announcements_2'),snap=>{
+  const d=snap.exists()?snap.data():{};
+  const raw=d.list||d.items||[];
+  annRaw=Array.isArray(raw)?raw:[];
+  annItems=annRaw.filter(a=>a&&(a.title||a.body)&&annForMe(a)).map(a=>({...a}));
+  annItems.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  renderAnnBadge();
+  if(document.getElementById('annOverlay').classList.contains('open')) renderAnnList(annReadSet());
+  if(annFirst){
+    annFirst=false;
+    const r=annReadSet();
+    const auto=ANN_AUTO_OPEN==='always'||(ANN_AUTO_OPEN==='unread'&&annItems.some(a=>a.popup!==false&&!r.has(annId(a))));
+    if(annItems.length&&auto) openAnnouncements();
+    else annNeedsPopup().then(need=>{ if(need) openAnnouncements(); });
+  }
+},err=>console.error('announcements',err));
+</script>
+</body>
+</html>

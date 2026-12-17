@@ -396,7 +396,7 @@ function renderMsgs(force){
       h+='<div class="row '+(mine?'me':'other')+(first?' first':'')+'">'
         +(mine?line:
           '<div class="mav'+(first?'':' blank')+'">'+(first?esc(String(who||'?').charAt(0).toUpperCase()):'')+'</div>'
-          +'<div class="col">'+((first&&cur.type==='pub')?'<div class="who" style="'+whoDim+'">'+esc(who)+whoMark+whoInv+'</div>':'')+line+'</div>')
+          +'<div class="col">'+((first&&cur.type==='pub')?'<div class="who" style="'+whoDim+'">'+whoMark.trim()+(whoMark?' ':'')+esc(who)+whoInv+'</div>':'')+line+'</div>')
         +'</div>';
       prevWho=sender;
     });

@@ -1912,8 +1912,7 @@ function showMyNo(d){
     document.querySelector('.name-bar').after(el);
   }
   const no=d.no!=null?'n:'+String(d.no).padStart(4,'0'):'';
-  const code=d.inviteCode?'招待コード：'+d.inviteCode:'';
-  el.textContent=[no,code].filter(Boolean).join('　');
+  el.textContent=no?'招待コード（番号）：'+no:'';
 }
 let presenceDocs=[];
 function renderOnline(){

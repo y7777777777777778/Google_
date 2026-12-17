@@ -565,6 +565,20 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     <button class="refresh-btn" id="refreshBtn">🔄 更新</button>
   </div>
 </div>
+<div class="annp-panel" style="margin:16px 32px 0;">
+  <div class="annp-head" style="cursor:default;">
+    <div class="annp-left">
+      <span style="font-size:22px;">📨</span>
+      <div>
+        <div class="annp-title">本人確認フォームの送信</div>
+        <div class="annp-desc" id="reportDesc">読み込み中...</div>
+      </div>
+    </div>
+  </div>
+  <div class="annp-body open" style="display:flex;flex-direction:column;gap:8px;">
+    <div id="reportList"></div>
+  </div>
+</div>
 
 <!-- メインユーザーテーブル -->
 <div class="table-wrap">
@@ -1094,6 +1108,11 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   document.getElementById('pwreqOverlay').addEventListener('click', function(e) { if (e.target === this) window.closePwreqModal(); });
 
   // ━━━ グループ・管理者・サブ管 ━━━
+  window.resolveReport = async function(id) {
+    try { await deleteDoc(doc(db,'reports',id)); showToast('確認済みにしました'); }
+    catch(e) { showToast('エラー: ' + e.message); }
+  };
+
   window.toggleVerified = async function(id, active) {
     try {
       await updateDoc(doc(db,'users',id), { verified: !active });
@@ -1964,6 +1983,15 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     el('authGate').style.display = 'none';
     loadPublicMode(); subscribeUsers(); subscribePresence(); loadBanList();
     resetAnnForm(); subscribeAnnouncements(); subscribeChat();
+    onSnapshot(query(collection(db,'reports'), orderBy('at','desc')), s => {
+      document.getElementById('reportDesc').textContent = s.size + '件';
+      document.getElementById('reportList').innerHTML = s.docs.map(d => {
+        const v = d.data();
+        return '<div class="annp-item"><div class="annp-item-main"><div class="annp-item-title">n:'
+          + escapeHTML(String(v.no ?? '').padStart(4,'0')) + '　' + escapeHTML(v.name) + '</div></div>'
+          + '<div class="annp-item-btns"><button class="btn btn-ok" onclick="resolveReport(' + jsArg(d.id) + ')">確認済み</button></div></div>';
+      }).join('') || '<div style="color:var(--text-muted);font-size:12px;">送信なし</div>';
+    }, e => showToast('送信の取得に失敗: ' + e.code));
     onSnapshot(collection(db,'reinput'), s => {
       reinput = {};
       s.docs.forEach(d => { const v = d.data(); reinput[d.id] = v.kumi + '組 ' + v.sei + ' ' + v.mei + '（' + v.num + '個目）'; });

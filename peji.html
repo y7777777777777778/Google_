@@ -2322,7 +2322,7 @@ onSnapshot(q2,snap=>{
     const dim=mu&&!mu.verified?'opacity:.55;':'';
     const invN=mu&&mu.no!=null?inviteCounts[mu.no]||0:0;
     const inv=invN?' （招待'+invN+'人）':'';
-    const name=(!isMe&&first)?'<div class="cm-name" style="'+dim+'">'+escHtml(m.name)+mark+inv+'</div>':'';
+    const name=(!isMe&&first)?'<div class="cm-name" style="'+dim+'">'+mark.trim()+(mark?' ':'')+escHtml(m.name)+inv+'</div>':'';
     return sep+'<div class="chat-msg '+(isMe?'me':'other')+(first?' first':'')+'">'+avatar
       +'<div class="cm-col">'+name+'<div class="cm-line"><div class="cm-bub" data-id="'+escHtml(m.id)+'">'
       +(m.reply?'<div class="cm-quote"><b>'+escHtml(m.reply.name)+'</b><br>'+escHtml(msgs.some(x=>x.id===m.reply.id&&x.deleted)?'取り消されたメッセージ':m.reply.text)+'</div>':'')

@@ -561,6 +561,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     <span id="presenceRefreshLabel" style="font-size:11px;color:var(--text-muted);display:none;align-items:center;gap:5px;">
       <span class="dot-online" style="animation:none;opacity:0.5;"></span>次回更新: <span id="presenceCountdown">30</span>秒後
     </span>
+    <button class="refresh-btn" onclick="assignNumbers()">🔢 番号・招待コードを付与</button>
     <button class="refresh-btn" id="refreshBtn">🔄 更新</button>
   </div>
 </div>
@@ -905,6 +906,8 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
             </div>
             <span class="user-name-text" style="${isAdmin ? 'color:#ffd700;font-weight:700;' : isSubAdmin ? 'color:rgba(255,215,0,0.85);' : ''}">
               ${escapeHTML(user.name)}${isAdmin ? ' 👑' : isSubAdmin ? ' ⭐' : ''}
+              <br><button class="btn" onclick="editNo(${jsArg(user.id)})">n:${user.no != null ? escapeHTML(String(user.no).padStart(4,'0')) : '----'}</button>
+              <br><small>コード ${escapeHTML(user.inviteCode || '—')}／招待 ${allUsers.filter(x => user.inviteCode && x.invitedBy === user.inviteCode && x.status === 'ok').length}人</small>
             </span>
           </div>
         </td>
@@ -1093,6 +1096,30 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
       await updateDoc(doc(db,'users',id), { requireReinput: !active });
       showToast(active ? '情報入力の要求を解除しました' : '📝 情報入力を要求しました');
     } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  window.editNo = async function(id) {
+    const v = prompt('番号（1〜9999）');
+    if (v === null) return;
+    const no = Number(v);
+    if (!Number.isInteger(no) || no < 1 || no > 9999) return showToast('1〜9999で入力してください');
+    if (allUsers.some(u => u.id !== id && u.no === no)) return showToast('その番号は使われています');
+    try { await updateDoc(doc(db,'users',id), {no}); showToast('番号を保存しました'); }
+    catch(e) { showToast('エラー: ' + e.message); }
+  };
+
+  window.assignNumbers = async function() {
+    let max = Math.max(0, ...allUsers.map(u => Number(u.no) || 0));
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => chars[n % 32]).join('');
+    const batch = writeBatch(db);
+    let count = 0;
+    allUsers.filter(u => u.no == null || !u.inviteCode).slice(0, 400).forEach(u => {
+      batch.update(doc(db,'users',u.id), { no: u.no ?? ++max, inviteCode: u.inviteCode || code() });
+      count++;
+    });
+    try { await batch.commit(); showToast(count + '人に付与しました'); }
+    catch(e) { showToast('エラー: ' + e.message); }
   };
 
   window.setUserGroup = async function(id, name, group) {

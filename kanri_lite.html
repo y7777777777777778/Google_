@@ -89,10 +89,10 @@
 <div class="table-wrap">
   <table>
     <thead>
-      <tr><th>表示名</th><th>Status</th><th>オンライン</th><th>メモ</th><th>操作</th></tr>
+      <tr><th>表示名</th><th>Status</th><th>オンライン</th><th>メモ</th><th>操作</th><th>運営</th></tr>
     </thead>
     <tbody id="userTableBody">
-      <tr><td colspan="5" class="empty">読み込み中...</td></tr>
+      <tr><td colspan="6" class="empty">読み込み中...</td></tr>
     </tbody>
   </table>
 </div>
@@ -101,7 +101,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
-  import { getFirestore, collection, doc, updateDoc, query, where, setDoc, onSnapshot }
+  import { getFirestore, collection, doc, updateDoc, addDoc, query, where, setDoc, onSnapshot }
     from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence }
@@ -160,7 +160,7 @@
     if (ae && ae.classList && ae.classList.contains('memo-input')) return;
 
     if (!allUsers.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="empty">ユーザーがいません</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">ユーザーがいません</td></tr>';
       return;
     }
     // 待機中を先頭に
@@ -179,8 +179,20 @@
           <button class="btn btn-ok" data-id="${escapeHTML(u.id)}" onclick="setStatus(this.dataset.id,'ok')" ${u.status === 'ok' ? 'disabled' : ''}>✓ 許可</button>
           <button class="btn btn-ng" data-id="${escapeHTML(u.id)}" onclick="setStatus(this.dataset.id,'ng')" ${u.status === 'ng' ? 'disabled' : ''}>✕ 拒否</button>
         </td>
+        <td><button class="btn" data-id="${escapeHTML(u.id)}" data-no="${escapeHTML(u.no ?? '')}" onclick="reportUser(this.dataset.id,this.dataset.no)">📨 運営へ送る</button></td>
       </tr>`).join('');
   }
+
+  window.reportUser = async function(id, no) {
+    const u = allUsers.find(x => x.id === id);
+    try {
+      await addDoc(collection(db, 'reports'), {
+        uid: id, no: no ? Number(no) : null, name: u ? u.name : '',
+        by: window.__role || '', at: new Date()
+      });
+      showToast('📨 運営へ送りました');
+    } catch (e) { showToast('失敗: ' + e.message, 4000); }
+  };
 
   window.setStatus = async function(id, status) {
     const u = allUsers.find(x => x.id === id);
@@ -206,7 +218,7 @@
     allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     render();
   }, e => {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty">⚠ 取得失敗: ${escapeHTML(e.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">⚠ 取得失敗: ${escapeHTML(e.message)}</td></tr>`;
   });
   }
 
@@ -262,7 +274,9 @@
   onAuthStateChanged(auth, async u => {
     if (!u || started) return;
     try {
-      if (!['owner', 'admin'].includes((await getDoc(doc(db, 'admins', u.uid))).data()?.role)) { await signOut(auth); $('authErr').textContent = '管理者権限がありません'; return; }
+      const role = (await getDoc(doc(db, 'admins', u.uid))).data()?.role;
+      if (!['owner', 'admin'].includes(role)) { await signOut(auth); $('authErr').textContent = '管理者権限がありません'; return; }
+      window.__role = role;
     } catch (er) { $('authErr').textContent = '権限を確認できません：' + er.code; return; }
     started = true; $('authGate').remove(); startUsers(); startAnn();
   });

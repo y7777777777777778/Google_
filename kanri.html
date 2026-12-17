@@ -907,7 +907,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
             <span class="user-name-text" style="${isAdmin ? 'color:#ffd700;font-weight:700;' : isSubAdmin ? 'color:rgba(255,215,0,0.85);' : ''}">
               ${escapeHTML(user.name)}${isAdmin ? ' 👑' : isSubAdmin ? ' ⭐' : ''}
               <br><button class="btn" onclick="editNo(${jsArg(user.id)})">n:${user.no != null ? escapeHTML(String(user.no).padStart(4,'0')) : '----'}</button>
-              <br><small>コード ${escapeHTML(user.inviteCode || '—')}／招待 ${allUsers.filter(x => user.inviteCode && x.invitedBy === user.inviteCode && x.status === 'ok').length}人</small>
+              <br><small>招待 ${allUsers.filter(x => user.no != null && x.invitedBy === user.no && x.status === 'ok').length}人</small>
             </span>
           </div>
         </td>
@@ -1109,13 +1109,13 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   };
 
   window.assignNumbers = async function() {
-    let max = Math.max(0, ...allUsers.map(u => Number(u.no) || 0));
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const code = () => [...crypto.getRandomValues(new Uint8Array(6))].map(n => chars[n % 32]).join('');
+    const all = confirm('全員の番号を振り直しますか？\nキャンセル：番号がない人だけに付けます');
+    const used = new Set(all ? [] : allUsers.map(u => u.no));
+    const rand = () => { let n; do { n = 1 + Math.floor(Math.random() * 9999); } while (used.has(n)); used.add(n); return n; };
     const batch = writeBatch(db);
     let count = 0;
-    allUsers.filter(u => u.no == null || !u.inviteCode).slice(0, 400).forEach(u => {
-      batch.update(doc(db,'users',u.id), { no: u.no ?? ++max, inviteCode: u.inviteCode || code() });
+    allUsers.filter(u => all || u.no == null).slice(0, 400).forEach(u => {
+      batch.update(doc(db,'users',u.id), { no: rand() });
       count++;
     });
     try { await batch.commit(); showToast(count + '人に付与しました'); }

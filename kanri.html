@@ -642,7 +642,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
 <!-- 再入力確認モーダル -->
 <div id="reloginOverlay">
   <div id="reloginBox">
-    <h3>🔁 再入力を要求</h3>
+    <h3>🔁 再ログインを要求</h3>
     <p id="reloginMsg">このユーザーに再ログインを要求します。<br>次回Ctrl+Uを押したときにログイン画面が表示されます。</p>
     <div class="rl-btns">
       <button class="btn-rl-cancel" onclick="closeReloginModal()">キャンセル</button>
@@ -955,7 +955,10 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
             class="btn btn-relogin ${needsRelogin ? 'active' : ''}"
             onclick="handleReloginBtn(${jsArg(user.id)},${jsArg(user.name)},${needsRelogin})"
             title="${needsRelogin ? '再入力要求中（クリックで解除）' : 'ログイン再入力を要求'}"
-          >${needsRelogin ? '⏳ 要求中' : '🔁 再入力'}</button>
+          >${needsRelogin ? '⏳ 要求中' : '🔁 再ログイン'}</button>
+          <button class="btn btn-relogin ${user.requireReinput ? 'active' : ''}" style="margin-top:4px"
+            onclick="toggleReinput(${jsArg(user.id)},${!!user.requireReinput})"
+          >${user.requireReinput ? '⏳ 入力待ち' : '📝 情報入力'}</button>
         </td>
         <td>
           <button
@@ -1085,6 +1088,13 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   document.getElementById('pwreqOverlay').addEventListener('click', function(e) { if (e.target === this) window.closePwreqModal(); });
 
   // ━━━ グループ・管理者・サブ管 ━━━
+  window.toggleReinput = async function(id, active) {
+    try {
+      await updateDoc(doc(db,'users',id), { requireReinput: !active });
+      showToast(active ? '情報入力の要求を解除しました' : '📝 情報入力を要求しました');
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
   window.setUserGroup = async function(id, name, group) {
     try {
       await updateDoc(doc(db,"users",id), {group});

@@ -683,6 +683,7 @@ body.fullscreen #annBtn:hover{opacity:1;}
   border:.5px solid rgba(255,255,255,.12);
   border-radius:var(--r4);
   width:min(520px,100%);
+  height:calc(100dvh - 40px);
   max-height:calc(100dvh - 40px);
   display:flex;flex-direction:column;
   box-shadow:0 24px 72px rgba(0,0,0,.7);
@@ -702,7 +703,7 @@ body.fullscreen #annBtn:hover{opacity:1;}
   font-family:inherit;font-size:13px;transition:background .12s,color .12s;
 }
 .ann-x:hover{background:rgba(255,69,58,.18);color:var(--red);}
-#annList{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;}
+#annList{overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;max-height:70vh;padding:8px 10px 12px;display:flex;flex-direction:column;gap:6px;}
 .ann-empty{padding:36px 0;text-align:center;font-size:13px;color:var(--t3);}
 .ann-item{
   border:.5px solid var(--sep2);
@@ -1848,6 +1849,14 @@ document.addEventListener('visibilitychange',()=>{ heartbeatAll(); });
 window.addEventListener('pagehide',leavePresence);
 window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(bfcache)復帰時に再開
 
+let chatUserByName={}, inviteCounts={};
+onSnapshot(collection(db,'users'),s=>{
+  chatUserByName={}; inviteCounts={};
+  const all=s.docs.map(d=>d.data());
+  all.forEach(v=>{ if(v.name) chatUserByName[v.name]=v; });
+  all.forEach(v=>{ if(v.invitedBy!=null && v.status==='ok') inviteCounts[v.invitedBy]=(inviteCounts[v.invitedBy]||0)+1; });
+});
+
 (async()=>{
   const id=await findMyDocId();
   if(!id){ location.replace(LOGIN_URL); return; }
@@ -1912,7 +1921,8 @@ function showMyNo(d){
     document.querySelector('.name-bar').after(el);
   }
   const no=d.no!=null?'n:'+String(d.no).padStart(4,'0'):'';
-  el.textContent=no?'招待コード（番号）：'+no:'';
+  const inv=d.no!=null?'招待人数：'+(inviteCounts[d.no]||0)+'人':'';
+  el.textContent=[no?'招待コード（番号）：'+no:'',inv].filter(Boolean).join('　');
 }
 let presenceDocs=[];
 function renderOnline(){

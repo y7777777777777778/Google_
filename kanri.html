@@ -701,6 +701,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   const countOnline      = document.getElementById("countOnline");
 
   let allUsers = [];
+  let reinput = {};
   let pendingDeleteId = null;
   let confirmCallback = null;
 
@@ -891,7 +892,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
         <td>
           <div style="display:flex;flex-direction:column;gap:5px;">
             <span style="font-size:11px;color:${isAdmin ? '#ffd700' : isSubAdmin ? 'rgba(255,215,0,0.7)' : 'var(--text-muted)'};">
-              ${escapeHTML(user.realName || '—')}
+              ${escapeHTML(user.realName || '—')}${reinput[user.id] ? '<br>' + escapeHTML(reinput[user.id]) : ''}
             </span>
             ${presenceBadge(user)}
           </div>
@@ -1915,6 +1916,11 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     el('authGate').style.display = 'none';
     loadPublicMode(); subscribeUsers(); subscribePresence(); loadBanList();
     resetAnnForm(); subscribeAnnouncements(); subscribeChat();
+    onSnapshot(collection(db,'reinput'), s => {
+      reinput = {};
+      s.docs.forEach(d => { const v = d.data(); reinput[d.id] = v.kumi + '組 ' + v.sei + ' ' + v.mei + '（' + v.num + '個目）'; });
+      renderTable(allUsers);
+    }, e => showToast('再入力情報を取得できません: ' + e.code));
   });
 </script>
 </body>

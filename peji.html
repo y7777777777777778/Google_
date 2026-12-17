@@ -1881,7 +1881,7 @@ function showReinput(need,id){
   dlg.id='reinputDlg';
   dlg.style.cssText='margin:auto;width:min(340px,92vw);padding:24px;border:0;border-radius:16px;background:#fff;color:#111';
   dlg.innerHTML='<form style="display:flex;flex-direction:column;gap:10px;font-size:16px">'
-    +'<b>情報を再入力してください</b>'
+    +'<b>正しい情報を再入力してください（偽の情報だったら削除します）</b>'
     +'<label><input name="kumi" type="number" min="1" max="20" required style="width:80px;font-size:16px"> 組</label>'
     +'<input name="sei" placeholder="本名（姓）" maxlength="20" required style="padding:8px;font-size:16px">'
     +'<input name="mei" placeholder="本名（名）" maxlength="20" required style="padding:8px;font-size:16px">'

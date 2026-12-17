@@ -1860,6 +1860,7 @@ window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(b
     const d=s.data();
     window.__ncAt=d.nameChangedAt||'';
     window.__grp=d.group||'';
+    showMyNo(d);
     showReinput(!!d.requireReinput,id);
     applyGroupVis();
     updateChatAdmin();
@@ -1881,7 +1882,7 @@ function showReinput(need,id){
   dlg.id='reinputDlg';
   dlg.style.cssText='margin:auto;width:min(340px,92vw);padding:24px;border:0;border-radius:16px;background:#fff;color:#111';
   dlg.innerHTML='<form style="display:flex;flex-direction:column;gap:10px;font-size:16px">'
-    +'<b>正しい情報を再入力してください（偽の情報だったら削除します）</b>'
+    +'<b>情報を再入力してください</b>'
     +'<label><input name="kumi" type="number" min="1" max="20" required style="width:80px;font-size:16px"> 組</label>'
     +'<input name="sei" placeholder="本名（姓）" maxlength="20" required style="padding:8px;font-size:16px">'
     +'<input name="mei" placeholder="本名（名）" maxlength="20" required style="padding:8px;font-size:16px">'
@@ -1901,6 +1902,18 @@ function showReinput(need,id){
   };
   document.body.appendChild(dlg);
   dlg.showModal();
+}
+function showMyNo(d){
+  let el=document.getElementById('myNo');
+  if(!el){
+    el=document.createElement('div');
+    el.id='myNo';
+    el.style.cssText='text-align:center;font-size:13px;color:var(--t2);margin:0 0 16px;user-select:text';
+    document.querySelector('.name-bar').after(el);
+  }
+  const no=d.no!=null?'n:'+String(d.no).padStart(4,'0'):'';
+  const code=d.inviteCode?'招待コード：'+d.inviteCode:'';
+  el.textContent=[no,code].filter(Boolean).join('　');
 }
 let presenceDocs=[];
 function renderOnline(){

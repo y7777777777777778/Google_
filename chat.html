@@ -379,7 +379,11 @@ function renderMsgs(force){
       const mine=isMine(m);
       const sender=mine?'__me':'u:'+(cur.type==='pub'?m.name:m.from);
       const first=sender!==prevWho;
+      const whoUser=cur.type==='pub'?[...users.values()].find(u=>u.name===m.name):null;
       const who=cur.type==='pub'?m.name:nameOf(cur.pid,m);
+      const whoMark=whoUser?(String(whoUser.group)==='5'?' ★':String(whoUser.group)==='4'?' ☆':''):'';
+      const whoDim=whoUser&&!whoUser.verified?'opacity:.55;':'';
+      const whoInv=whoUser&&whoUser.no!=null&&inviteCounts[whoUser.no]?' （招待'+inviteCounts[whoUser.no]+'人）':'';
       let read='';
       if(mine&&m.ts){
         if(cur.type==='dm'){if((dmReads.get(m.pair)?.[cur.pid]||0)>=t)read='既読<br>';}
@@ -392,7 +396,7 @@ function renderMsgs(force){
       h+='<div class="row '+(mine?'me':'other')+(first?' first':'')+'">'
         +(mine?line:
           '<div class="mav'+(first?'':' blank')+'">'+(first?esc(String(who||'?').charAt(0).toUpperCase()):'')+'</div>'
-          +'<div class="col">'+((first&&cur.type==='pub')?'<div class="who">'+esc(who)+'</div>':'')+line+'</div>')
+          +'<div class="col">'+((first&&cur.type==='pub')?'<div class="who" style="'+whoDim+'">'+esc(who)+whoMark+whoInv+'</div>':'')+line+'</div>')
         +'</div>';
       prevWho=sender;
     });
@@ -684,10 +688,15 @@ onSnapshot(query(collection(db,'chat_2'),orderBy('ts','desc'),limit(100)),snap=>
   if(cur.type==='pub'){renderHead();renderMsgs();}
 },err=>console.error('chat_2',err));
 
+let inviteCounts={};
 onSnapshot(collection(db,'users'),snap=>{
   users=new Map();
-  snap.docs.forEach(d=>{const u=d.data();if(/^\d+$/.test(d.id)||u.status==='ng'||u.status==='wait')return;users.set(d.id,{id:d.id,name:u.name||''});});
+  inviteCounts={};
+  const all=[];
+  snap.docs.forEach(d=>{const u=d.data();all.push(u);if(/^\d+$/.test(d.id)||u.status==='ng'||u.status==='wait')return;users.set(d.id,{id:d.id,name:u.name||'',group:u.group,verified:u.verified,no:u.no});});
+  all.forEach(u=>{ if(u.invitedBy!=null && u.status==='ok') inviteCounts[u.invitedBy]=(inviteCounts[u.invitedBy]||0)+1; });
   renderList();renderHead();
+  if(cur.type==='pub')renderMsgs();
 },err=>console.error('users',err));
 
 onSnapshot(collection(db,'presence_2'),snap=>{

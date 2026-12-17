@@ -1860,6 +1860,7 @@ window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(b
     const d=s.data();
     window.__ncAt=d.nameChangedAt||'';
     window.__grp=d.group||'';
+    showReinput(!!d.requireRelogin,id);
     applyGroupVis();
     updateChatAdmin();
     if(window.refreshAnn) window.refreshAnn();
@@ -1872,6 +1873,35 @@ window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(b
   });
 })();
 
+function showReinput(need,id){
+  let dlg=document.getElementById('reinputDlg');
+  if(!need){ if(dlg){ dlg.dataset.done='1'; dlg.close(); dlg.remove(); } return; }
+  if(dlg) return;
+  dlg=document.createElement('dialog');
+  dlg.id='reinputDlg';
+  dlg.style.cssText='margin:auto;width:min(340px,92vw);padding:24px;border:0;border-radius:16px;background:#fff;color:#111';
+  dlg.innerHTML='<form style="display:flex;flex-direction:column;gap:10px;font-size:16px">'
+    +'<b>情報を再入力してください</b>'
+    +'<label><input name="kumi" type="number" min="1" max="20" required style="width:80px;font-size:16px"> 組</label>'
+    +'<input name="sei" placeholder="本名（姓）" maxlength="20" required style="padding:8px;font-size:16px">'
+    +'<input name="mei" placeholder="本名（名）" maxlength="20" required style="padding:8px;font-size:16px">'
+    +'<label>アカウント <input name="num" type="number" min="1" max="99" required style="width:80px;font-size:16px"> 個目</label>'
+    +'<button style="padding:10px;font-size:16px">送信</button><div class="err" style="color:#d33;font-size:13px"></div></form>';
+  dlg.addEventListener('cancel',e=>e.preventDefault());
+  dlg.addEventListener('close',()=>{ if(dlg.isConnected&&!dlg.dataset.done) dlg.showModal(); });
+  dlg.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const f=e.target.elements, err=dlg.querySelector('.err');
+    const sei=f.sei.value.trim(), mei=f.mei.value.trim();
+    if(!sei||!mei){ err.textContent='本名を入力してください'; return; }
+    try{
+      await setDoc(doc(db,'reinput',id),{kumi:Number(f.kumi.value),sei,mei,num:Number(f.num.value),at:serverTimestamp()});
+      await updateDoc(doc(db,'users',id),{requireRelogin:false});
+    }catch(x){ err.textContent='送信できませんでした'; }
+  };
+  document.body.appendChild(dlg);
+  dlg.showModal();
+}
 let presenceDocs=[];
 function renderOnline(){
   const limitMs=Date.now()-90*1000;

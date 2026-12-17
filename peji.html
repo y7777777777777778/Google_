@@ -2317,7 +2317,12 @@ onSnapshot(q2,snap=>{
     prevName=m.name;
     const body=/^data:image\//.test(m.image||'')?'<img class="chat-msg-img" alt="画像" src="'+escHtml(m.image)+'">':escHtml(m.text);
     const avatar=isMe?'':'<div class="cm-av'+(first?'':' blank')+'">'+(first?escHtml(String(m.name||'?').charAt(0).toUpperCase()):'')+'</div>';
-    const name=(!isMe&&first)?'<div class="cm-name">'+escHtml(m.name)+'</div>':'';
+    const mu=chatUserByName[m.name];
+    const mark=mu?(String(mu.group)==='5'?' ★':String(mu.group)==='4'?' ☆':''):'';
+    const dim=mu&&!mu.verified?'opacity:.55;':'';
+    const invN=mu&&mu.no!=null?inviteCounts[mu.no]||0:0;
+    const inv=invN?' （招待'+invN+'人）':'';
+    const name=(!isMe&&first)?'<div class="cm-name" style="'+dim+'">'+escHtml(m.name)+mark+inv+'</div>':'';
     return sep+'<div class="chat-msg '+(isMe?'me':'other')+(first?' first':'')+'">'+avatar
       +'<div class="cm-col">'+name+'<div class="cm-line"><div class="cm-bub" data-id="'+escHtml(m.id)+'">'
       +(m.reply?'<div class="cm-quote"><b>'+escHtml(m.reply.name)+'</b><br>'+escHtml(msgs.some(x=>x.id===m.reply.id&&x.deleted)?'取り消されたメッセージ':m.reply.text)+'</div>':'')

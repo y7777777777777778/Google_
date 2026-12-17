@@ -927,6 +927,9 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
           <button class="btn btn-star ${user.isSubAdmin ? 'active' : ''}"
             onclick="toggleSubAdmin(${jsArg(user.id)},${jsArg(user.name)})"
           >${user.isSubAdmin ? '⭐ サブ' : '⭐'}</button>
+          <br><button class="btn ${user.verified ? 'btn-ok' : ''}" style="margin-top:4px"
+            onclick="toggleVerified(${jsArg(user.id)},${!!user.verified})"
+          >${user.verified ? '✓ 確認済み' : '本人確認'}</button>
         </td>
         <td>
           <div style="display:flex;flex-direction:column;gap:5px;">
@@ -1091,6 +1094,13 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
   document.getElementById('pwreqOverlay').addEventListener('click', function(e) { if (e.target === this) window.closePwreqModal(); });
 
   // ━━━ グループ・管理者・サブ管 ━━━
+  window.toggleVerified = async function(id, active) {
+    try {
+      await updateDoc(doc(db,'users',id), { verified: !active });
+      showToast(active ? '本人確認を取り消しました' : '✓ 本人確認しました');
+    } catch(e) { showToast('エラー: ' + e.message); }
+  };
+
   window.toggleReinput = async function(id, active) {
     try {
       await updateDoc(doc(db,'users',id), { requireReinput: !active });

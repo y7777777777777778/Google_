@@ -1860,7 +1860,7 @@ window.addEventListener('pageshow',startHeartbeat);         // 戻るボタン(b
     const d=s.data();
     window.__ncAt=d.nameChangedAt||'';
     window.__grp=d.group||'';
-    showReinput(!!d.requireRelogin,id);
+    showReinput(!!d.requireReinput,id);
     applyGroupVis();
     updateChatAdmin();
     if(window.refreshAnn) window.refreshAnn();
@@ -1896,7 +1896,7 @@ function showReinput(need,id){
     if(!sei||!mei){ err.textContent='本名を入力してください'; return; }
     try{
       await setDoc(doc(db,'reinput',id),{kumi:Number(f.kumi.value),sei,mei,num:Number(f.num.value),at:serverTimestamp()});
-      await updateDoc(doc(db,'users',id),{requireRelogin:false});
+      await updateDoc(doc(db,'users',id),{requireReinput:false});
     }catch(x){ err.textContent='送信できませんでした'; }
   };
   document.body.appendChild(dlg);

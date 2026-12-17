@@ -240,6 +240,11 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#f3f5f6;font-family:Ari
         <input type="text" id="reg_dispname" placeholder=" " maxlength="20" autocomplete="off">
         <label for="reg_dispname">表示名（例: 先輩）</label>
       </div>
+      <div class="mf" id="mf_rinvite">
+        <input type="text" id="reg_invite" placeholder=" " maxlength="4" inputmode="numeric"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" autocomplete="off">
+        <label for="reg_invite">招待コード（任意）</label>
+      </div>
       <div class="mf" id="mf_ruser">
         <input type="text" id="reg_username" placeholder=" " maxlength="30"
           autocomplete="off" autocapitalize="off" autocorrect="off"
@@ -684,6 +689,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#f3f5f6;font-family:Ari
     const dispname = document.getElementById('reg_dispname').value.trim();
     const username = document.getElementById('reg_username').value.trim();
     const password = document.getElementById('reg_password').value;
+    const inviteRaw = document.getElementById('reg_invite').value.trim();
 
     if (!realname) { window.markField('mf_rreal'); window.showErr('registerErr','本名を入力してください'); return; }
     if (!classRaw) { window.markField('mf_rclass'); window.showErr('registerErr','組を入力してください'); return; }
@@ -708,6 +714,17 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#f3f5f6;font-family:Ari
         btn.disabled = false; btn.textContent = '登録して申請'; return;
       }
 
+      let invitedBy = null;
+      if (inviteRaw) {
+        const inv = await getDocs(query(collection(db,'users'), where('no','==',Number(inviteRaw))));
+        if (inv.empty) {
+          window.markField('mf_rinvite');
+          window.showErr('registerErr','その招待コードは見つかりません');
+          btn.disabled = false; btn.textContent = '登録して申請'; return;
+        }
+        invitedBy = Number(inviteRaw);
+      }
+
       const pwHash  = await sha256(password);
       const pubMode = await isPublicMode();
 
@@ -722,6 +739,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#f3f5f6;font-family:Ari
         group:          '1',
         requireRelogin: false,
         requirePwChange: false,
+        ...(invitedBy != null && { invitedBy }),
         createdAt:      new Date()
       });
 

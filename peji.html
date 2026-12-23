@@ -989,6 +989,144 @@ body.d2 #annBtn svg{color:#ffd43b;}
 #chatMenu div{background:#fff;padding:6px;border-radius:14px 14px 0 0;}
 #chatMenu button{display:block;width:100%;padding:11px;border:none;background:none;color:#111;font:15px inherit;cursor:pointer;}
 </style>
+<!-- ═══ 近未来デザイン：</head> の直前に貼り付ける ═══ -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap');
+
+body:not(.d2){
+  --bg:#030712; --bg2:#0a1222; --bg3:#122038;
+  --sep:rgba(94,234,255,.28); --sep2:rgba(94,234,255,.18);
+  --fill:rgba(94,234,255,.09); --fill2:rgba(94,234,255,.07);
+  --t1:#eafaff; --t2:rgba(210,240,255,.78); --t3:rgba(170,215,240,.55);
+  --blue:#22d3ee; --blue-l:#7de9ff;
+  --glass:rgba(5,12,26,.72);
+}
+
+/* 背景：光る地平線と細いグリッド */
+body:not(.d2) .wall{
+  animation:none;
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 108%,rgba(34,211,238,.30),transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 0%,rgba(139,92,246,.22),transparent 70%),
+    #030712;
+}
+body:not(.d2) .wall::after{
+  opacity:1;
+  background-image:
+    linear-gradient(rgba(94,234,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(94,234,255,.07) 1px,transparent 1px);
+  background-size:40px 40px;
+  -webkit-mask-image:linear-gradient(transparent 20%,#000);
+  mask-image:linear-gradient(transparent 20%,#000);
+}
+
+/* 上部バー */
+body:not(.d2) .tab,
+body:not(.d2) .ucapsule,
+body:not(.d2) #chatOpenBtn,
+body:not(.d2) #tickerWrap,
+body:not(.d2) .name-change-btn,
+body:not(.d2) .design-btn{border-radius:999px;}
+body:not(.d2) .tab.active{
+  background:var(--fill);
+  box-shadow:inset 0 0 0 1px var(--sep),0 0 12px rgba(34,211,238,.3);
+}
+body:not(.d2) .ubtn,
+body:not(.d2) .ubtn-close,
+body:not(.d2) #newTabBtn{border-radius:50%;}
+
+/* 時計 */
+body:not(.d2) .clock-hm{
+  font-family:'Orbitron','Figtree',sans-serif;
+  font-size:clamp(56px,17vw,88px);
+  font-weight:400;letter-spacing:2px;text-shadow:none;
+  color:#bff4ff;
+  filter:drop-shadow(0 0 18px rgba(34,211,238,.65));
+}
+body:not(.d2) .clock-dt{letter-spacing:.2em;}
+
+/* 円形ツール */
+body:not(.d2) .apps-section{max-width:600px;margin:0 auto;}
+body:not(.d2) .app-grid{gap:26px 6px;}
+body:not(.d2) .app-item{min-width:0;}
+body:not(.d2) .app-shell{
+  --c:#22d3ee;
+  width:clamp(58px,16vw,74px);height:auto;aspect-ratio:1;
+  border-radius:50%;overflow:visible;
+  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 34%,#0a1222),#060c1a 75%);
+  border:1px solid color-mix(in srgb,var(--c) 70%,transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 45%,transparent),
+             inset 0 0 14px color-mix(in srgb,var(--c) 35%,transparent);
+  transition:transform .2s,box-shadow .2s;
+}
+/* 外側の回転リング */
+body:not(.d2) .app-shell::before{
+  inset:-7px;border-radius:50%;
+  background:conic-gradient(var(--c) 0 22%,transparent 0 50%,var(--c) 0 62%,transparent 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);
+  opacity:.65;transition:transform .6s,opacity .2s;
+}
+body:not(.d2) .app-item:hover .app-shell{
+  transform:translateY(-3px);
+  box-shadow:0 0 28px var(--c),inset 0 0 18px color-mix(in srgb,var(--c) 55%,transparent);
+}
+body:not(.d2) .app-item:hover .app-shell::before{transform:rotate(180deg);opacity:1;}
+body:not(.d2) .app-item:active .app-shell{transform:scale(.9);}
+body:not(.d2) .app-symbol{
+  width:42%;height:42%;color:#fff;
+  filter:drop-shadow(0 0 5px var(--c));
+}
+body:not(.d2) .app-lbl{max-width:100%;margin-top:6px;overflow-wrap:anywhere;}
+
+body:not(.d2) .sk-purple,body:not(.d2) .sk-indigo{--c:#a78bfa;}
+body:not(.d2) .sk-gold,body:not(.d2) .sk-orange{--c:#fbbf24;}
+body:not(.d2) .sk-red,body:not(.d2) .sk-wine{--c:#fb5c8a;}
+body:not(.d2) .sk-green{--c:#34f5a5;}
+body:not(.d2) .sk-graphite{--c:#94cfff;}
+
+/* 右下・左下のボタン */
+body:not(.d2) #annBtn,
+body:not(.d2) #fullscreenBtn{
+  border:1px solid var(--sep);color:var(--blue-l);
+  box-shadow:0 0 16px rgba(34,211,238,.35);
+}
+
+/* ウィンドウ類 */
+body:not(.d2) #annBox,
+body:not(.d2) #nameChangeBox{
+  background:rgba(7,16,32,.96);
+  border:1px solid var(--sep);
+  box-shadow:0 0 40px rgba(34,211,238,.25);
+}
+
+/* チャット */
+body:not(.d2) #chatPopup#chatPopup{
+  --t1:#eafaff; --t2:#b8d8ea; --t3:#7d9cb3; --sep2:rgba(94,234,255,.2); --fill:#0f1d35;
+  background:#060d1c;color:#eafaff;border:1px solid var(--sep);
+  box-shadow:0 0 36px rgba(34,211,238,.3);
+}
+body:not(.d2) #chatPopup .popup-header,
+body:not(.d2) #chatPopup .popup-input-row,
+body:not(.d2) #chatPopup #chatReply{background:#0a1528;color:#b8d8ea;}
+body:not(.d2) #chatPopup#chatPopup #chatMsgs{background:#060d1c;}
+body:not(.d2) #chatPopup .popup-title,
+body:not(.d2) #chatPopup .popup-close,
+body:not(.d2) #chatPopup .cm-name,
+body:not(.d2) #chatPopup .chat-msg-time{color:#8fdcf0;}
+body:not(.d2) #chatPopup .cm-bub{background:#132440;color:#eafaff;}
+body:not(.d2) #chatPopup .chat-msg.me .cm-bub{background:#0e6f8a;}
+body:not(.d2) #chatPopup .chat-msg.other.first .cm-bub::before{border-right-color:#132440;}
+body:not(.d2) #chatPopup .chat-msg.me.first .cm-bub::before{border-left-color:#0e6f8a;}
+body:not(.d2) #chatPopup#chatPopup #chatName,
+body:not(.d2) #chatPopup#chatPopup #chatInput{background:#132440;color:#eafaff;}
+body:not(.d2) #chatPopup#chatPopup #chatSend{background:#22d3ee;color:#031018;}
+
+@media (prefers-reduced-motion:reduce){
+  body:not(.d2) .app-shell,
+  body:not(.d2) .app-shell::before{transition:none;}
+}
+</style>
 </head>
 <body>
 

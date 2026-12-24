@@ -618,7 +618,7 @@ body.fullscreen #fullscreenBtn:hover {
 .nc-btn-submit:hover{background:#1a8fff;}
 .nc-btn-submit:disabled{background:rgba(10,132,255,.35);cursor:not-allowed;}
 
-.name-bar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-12px;margin-bottom:8px;}
+.name-bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-12px;margin-bottom:8px;}
 .name-bar-txt{font-size:13px;color:var(--t2);font-weight:400;}
 .name-change-btn{
   display:inline-flex;align-items:center;gap:4px;
@@ -757,16 +757,16 @@ body.fullscreen #annBtn:hover{opacity:1;}
   font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;
 }
 .design-btn:hover{background:var(--bg4);color:var(--t1);}
-body.d2 .design-btn{gap:8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;}
-body.d2 .design-btn:hover{background:var(--fill);}
+body.d3 .design-btn{gap:8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;}
+body.d3 .design-btn:hover{background:var(--fill);}
 
-/* 線アイコン（デザイン2では絵文字の代わりに表示） */
+/* 線アイコン（デザイン3では絵文字の代わりに表示） */
 .ic > svg{display:none;width:1.2em;height:1.2em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-body.d2 .ic > .ic-emoji{display:none;}
-body.d2 .ic > svg{display:inline-block;}
+body.d3 .ic > .ic-emoji{display:none;}
+body.d3 .ic > svg{display:inline-block;}
 
-/* ═════════ デザイン2（黒・モノクロ / 余白は8の倍数） ═════════ */
-body.d2{
+/* ═════════ デザイン3（黒・モノクロ / 余白は8の倍数） ═════════ */
+body.d3{
   --bg:#000; --bg2:#1a1a1a; --bg3:#262626; --bg4:#404040;
   --t1:#fff;
   --t2:rgba(255,255,255,.84);
@@ -784,168 +784,168 @@ body.d2{
   --r1:8px; --r2:8px; --r3:16px; --r4:16px; --r5:16px;
   --tabH:48px; --ubarH:48px;
 }
-body.d2 .wall{background:#000;animation:none;}
-body.d2 .wall::after{display:none;}
+body.d3 .wall{background:#000;animation:none;}
+body.d3 .wall::after{display:none;}
 
 /* 上部バー */
-body.d2 #tabBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
-body.d2 #uBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
-body.d2 #dynTabs{gap:8px;}
-body.d2 .tab{height:32px;padding:0 16px;gap:8px;border-radius:8px;box-shadow:none;}
-body.d2 .tab.active,
-body.d2 .tab-home,
-body.d2 .tab-home.active{background:var(--fill);box-shadow:none;}
-body.d2 .tab-x{margin:0;padding:0;}
-body.d2 .tab-div{margin:0;}
-body.d2 #newTabBtn{margin:0;padding:0;width:32px;height:32px;}
-body.d2 #tabRight{gap:8px;padding:0 0 0 8px;margin-top:0;margin-bottom:0;}
-body.d2 #tickerWrap,
-body.d2 #chatOpenBtn,
-body.d2 #onlineCount{height:32px;border:1px solid var(--sep2);background:none;border-radius:8px;}
-body.d2 #chatOpenBtn,
-body.d2 #onlineCount{padding:0 16px;gap:8px;}
-body.d2 #chatOpenBtn:hover{background:var(--fill);}
-body.d2 #onlineCount span{color:var(--t2)!important;}
-body.d2 #tickerDot,
-body.d2 .popup-dot,
-body.d2 #onlineCount > div{background:var(--t2)!important;box-shadow:none!important;animation:none!important;}
-body.d2 #chatUnread,
-body.d2 #annBadge{background:#fff;color:#000;}
-body.d2 .ubtn,
-body.d2 .ubtn-close{width:32px;height:32px;padding:0;}
-body.d2 .ubtn-close{color:var(--t3);}
-body.d2 .ubtn-close:hover{background:var(--fill);color:var(--t1);}
-body.d2 .ucapsule{height:32px;padding:0 16px;gap:8px;border-radius:8px;border:1px solid var(--sep2);background:none;}
+body.d3 #tabBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
+body.d3 #uBar{padding:0 8px;gap:8px;border-bottom:1px solid var(--sep2);}
+body.d3 #dynTabs{gap:8px;}
+body.d3 .tab{height:32px;padding:0 16px;gap:8px;border-radius:8px;box-shadow:none;}
+body.d3 .tab.active,
+body.d3 .tab-home,
+body.d3 .tab-home.active{background:var(--fill);box-shadow:none;}
+body.d3 .tab-x{margin:0;padding:0;}
+body.d3 .tab-div{margin:0;}
+body.d3 #newTabBtn{margin:0;padding:0;width:32px;height:32px;}
+body.d3 #tabRight{gap:8px;padding:0 0 0 8px;margin-top:0;margin-bottom:0;}
+body.d3 #tickerWrap,
+body.d3 #chatOpenBtn,
+body.d3 #onlineCount{height:32px;border:1px solid var(--sep2);background:none;border-radius:8px;}
+body.d3 #chatOpenBtn,
+body.d3 #onlineCount{padding:0 16px;gap:8px;}
+body.d3 #chatOpenBtn:hover{background:var(--fill);}
+body.d3 #onlineCount span{color:var(--t2)!important;}
+body.d3 #tickerDot,
+body.d3 .popup-dot,
+body.d3 #onlineCount > div{background:var(--t2)!important;box-shadow:none!important;animation:none!important;}
+body.d3 #chatUnread,
+body.d3 #annBadge{background:#fff;color:#000;}
+body.d3 .ubtn,
+body.d3 .ubtn-close{width:32px;height:32px;padding:0;}
+body.d3 .ubtn-close{color:var(--t3);}
+body.d3 .ubtn-close:hover{background:var(--fill);color:var(--t1);}
+body.d3 .ucapsule{height:32px;padding:0 16px;gap:8px;border-radius:8px;border:1px solid var(--sep2);background:none;}
 
 /* ホーム */
-body.d2 #homeV{padding:32px 16px 80px;gap:0;}
-body.d2 .clock-wrap,
-body.d2 .name-bar,
-body.d2 .apps-section{width:100%;max-width:768px;margin:0 auto;}
-body.d2 .clock-wrap{padding:32px 0 16px;text-align:center;}
-body.d2 .clock-hm{margin:0;font-size:clamp(64px,16vw,96px);font-weight:300;letter-spacing:-2px;color:var(--t1);text-shadow:none;}
-body.d2 .clock-dt{margin:8px 0 0;padding:0;color:var(--t3);}
-body.d2 .name-bar{flex-wrap:wrap;gap:8px;margin-bottom:48px;}
-body.d2 .name-bar-txt{width:100%;margin-bottom:8px;text-align:center;color:var(--t2);}
-body.d2 .name-change-btn{margin:0;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;color:var(--t2);}
-body.d2 .name-change-btn:hover:not(.disabled){background:var(--fill);color:var(--t1);}
-body.d2 .name-change-btn.disabled{color:var(--t4);}
+body.d3 #homeV{padding:32px 16px 80px;gap:0;}
+body.d3 .clock-wrap,
+body.d3 .name-bar,
+body.d3 .apps-section{width:100%;max-width:768px;margin:0 auto;}
+body.d3 .clock-wrap{padding:32px 0 16px;text-align:center;}
+body.d3 .clock-hm{margin:0;font-size:clamp(64px,16vw,96px);font-weight:300;letter-spacing:-2px;color:var(--t1);text-shadow:none;}
+body.d3 .clock-dt{margin:8px 0 0;padding:0;color:var(--t3);}
+body.d3 .name-bar{flex-wrap:wrap;gap:8px;margin-bottom:48px;}
+body.d3 .name-bar-txt{width:100%;margin-bottom:8px;text-align:center;color:var(--t2);}
+body.d3 .name-change-btn{margin:0;padding:8px 16px;border-radius:8px;border:1px solid var(--sep2);background:none;color:var(--t2);}
+body.d3 .name-change-btn:hover:not(.disabled){background:var(--fill);color:var(--t1);}
+body.d3 .name-change-btn.disabled{color:var(--t4);}
 
 /* アプリ一覧 */
-body.d2 .apps-section{padding:0;}
-body.d2 .apps-head{flex-wrap:wrap;gap:16px;margin:0 0 16px;padding:0;}
-body.d2 .apps-head > div:first-child{gap:16px!important;}
-body.d2 .apps-label{margin:0;padding:0;color:var(--t3);}
-body.d2 .mode-switch{gap:8px;}
-body.d2 .ms-lbl.active{color:var(--t1);}
-body.d2 .mode-switch:focus-visible .ms-track{box-shadow:0 0 0 2px var(--t2);}
-body.d2 .ms-track{width:40px;height:24px;border-radius:12px;border:none;background:var(--bg4);}
-body.d2 .ms-knob{top:4px;left:4px;width:16px;height:16px;background:var(--t2);box-shadow:none;}
-body.d2 .mode-switch.on .ms-track{background:#8c8c8c;}
-body.d2 .mode-switch.on .ms-knob{background:#fff;transform:translateX(16px);}
-body.d2 .app-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0;margin:0;}
-body.d2 .app-item{flex-direction:row;gap:16px;min-width:0;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--sep2);box-shadow:none;}
-body.d2 .app-item:hover{background:var(--bg3);}
-body.d2 .app-item:active{background:var(--bg4);}
-body.d2 .app-item:active .app-shell{transform:none;filter:none;}
-body.d2 .app-shell{width:32px;height:32px;flex-shrink:0;margin:0;border-radius:8px;background:none;box-shadow:none;}
-body.d2 .app-shell::before{display:none;}
-body.d2 .app-symbol{width:24px;height:24px;color:var(--t1);}
-body.d2 .app-lbl{flex:1;min-width:0;max-width:none;margin:0;padding:0;font-size:12px;font-weight:600;text-align:left;text-shadow:none;color:var(--t1);overflow-wrap:anywhere;}
+body.d3 .apps-section{padding:0;}
+body.d3 .apps-head{flex-wrap:wrap;gap:16px;margin:0 0 16px;padding:0;}
+body.d3 .apps-head > div:first-child{gap:16px!important;}
+body.d3 .apps-label{margin:0;padding:0;color:var(--t3);}
+body.d3 .mode-switch{gap:8px;}
+body.d3 .ms-lbl.active{color:var(--t1);}
+body.d3 .mode-switch:focus-visible .ms-track{box-shadow:0 0 0 2px var(--t2);}
+body.d3 .ms-track{width:40px;height:24px;border-radius:12px;border:none;background:var(--bg4);}
+body.d3 .ms-knob{top:4px;left:4px;width:16px;height:16px;background:var(--t2);box-shadow:none;}
+body.d3 .mode-switch.on .ms-track{background:#8c8c8c;}
+body.d3 .mode-switch.on .ms-knob{background:#fff;transform:translateX(16px);}
+body.d3 .app-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:0;margin:0;}
+body.d3 .app-item{flex-direction:row;gap:16px;min-width:0;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--sep2);box-shadow:none;}
+body.d3 .app-item:hover{background:var(--bg3);}
+body.d3 .app-item:active{background:var(--bg4);}
+body.d3 .app-item:active .app-shell{transform:none;filter:none;}
+body.d3 .app-shell{width:32px;height:32px;flex-shrink:0;margin:0;border-radius:8px;background:none;box-shadow:none;}
+body.d3 .app-shell::before{display:none;}
+body.d3 .app-symbol{width:24px;height:24px;color:var(--t1);}
+body.d3 .app-lbl{flex:1;min-width:0;max-width:none;margin:0;padding:0;font-size:12px;font-weight:600;text-align:left;text-shadow:none;color:var(--t1);overflow-wrap:anywhere;}
 
 /* 右下・左下のボタン */
-body.d2 #annBtn{height:48px;padding:0 16px;gap:8px;right:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);color:var(--t1);box-shadow:none;border-radius:8px;}
-body.d2 #annBtn:hover{background:var(--bg3);transform:none;}
-body.d2 #fullscreenBtn{width:48px;height:48px;left:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);box-shadow:none;border-radius:8px;}
+body.d3 #annBtn{height:48px;padding:0 16px;gap:8px;right:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);color:var(--t1);box-shadow:none;border-radius:8px;}
+body.d3 #annBtn:hover{background:var(--bg3);transform:none;}
+body.d3 #fullscreenBtn{width:48px;height:48px;left:16px;bottom:16px;border:1px solid var(--sep);background:var(--bg2);box-shadow:none;border-radius:8px;}
 
 /* お知らせ・表示名変更・チャット */
-body.d2 #annBox,
-body.d2 #nameChangeBox,
-body.d2 #chatPopup{background:var(--bg2);border:1px solid var(--sep2);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
-body.d2 #annOverlay{padding:16px;}
-body.d2 .ann-header{padding:16px;gap:8px;}
-body.d2 .ann-header h3,
-body.d2 #nameChangeBox h3{margin:0;}
-body.d2 .ann-x{width:32px;height:32px;padding:0;}
-body.d2 .ann-x:hover{background:var(--fill);color:var(--t1);}
-body.d2 #annList{padding:8px 16px 16px;gap:8px;}
-body.d2 .ann-item,
-body.d2 .ann-item.important{border:1px solid var(--sep2);border-radius:8px;}
-body.d2 .ann-item.important{border-color:var(--t4);}
-body.d2 .ann-head{padding:16px;gap:8px;}
-body.d2 .ann-body{padding:0 16px 16px 32px;}
-body.d2 .ann-img{margin-top:8px;}
-body.d2 .ann-go{margin-top:8px;padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
-body.d2 #nameChangeBox{padding:24px;}
-body.d2 #nameChangeBox p{margin:8px 0 16px;}
-body.d2 #nameChangeBox .nc-current{margin:0 0 16px;}
-body.d2 #nameChangeInput{margin:0 0 8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep);}
-body.d2 #nameChangeInput:focus{border-color:var(--t2);box-shadow:none;}
-body.d2 #nameChangeErr{margin:0 0 16px;padding:0;color:var(--t1);}
-body.d2 .nc-btns{gap:8px;}
-body.d2 .nc-btn-cancel,
-body.d2 .nc-btn-submit{margin:0;padding:8px 16px;border-radius:8px;}
-body.d2 .nc-btn-submit{background:#fff;color:#000;}
-body.d2 .nc-btn-submit:hover:not(:disabled){background:#d9d9d9;}
-body.d2 .nc-btn-submit:disabled{background:var(--bg4);color:var(--t3);}
-body.d2 .popup-header{padding:16px;gap:8px;border-bottom-color:var(--sep2);}
-body.d2 .popup-title{gap:8px;}
-body.d2 .popup-close{width:32px;height:32px;padding:0;}
-body.d2 .popup-close:hover{color:var(--t1);}
-body.d2 #chatMsgs{padding:16px;gap:8px;}
-body.d2 #chatMsgs::-webkit-scrollbar-thumb{background:var(--bg4);}
-body.d2 .chat-msg{margin:0;padding:0;gap:8px;}
-body.d2 .popup-input-row{padding:16px;gap:8px;border-top-color:var(--sep2);}
-body.d2 > div[style*="z-index:900"]{padding:8px 16px!important;border-radius:8px!important;box-shadow:none!important;}
-body.d2 .popup-name-row,
-body.d2 .popup-msg-row{gap:8px;margin:0;}
-body.d2 .popup-input-row > div[style]{padding:0!important;}
-body.d2 #chatName,
-body.d2 #chatInput{padding:8px 16px;border-radius:8px;}
-body.d2 #chatName:focus,
-body.d2 #chatInput:focus{border-color:var(--t2);}
-body.d2 #chatSend{padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
-body.d2 #chatSend:hover{background:var(--bg4);border-color:var(--sep);}
-body.d2 #chatInput{min-width:0;}
+body.d3 #annBox,
+body.d3 #nameChangeBox,
+body.d3 #chatPopup{background:var(--bg2);border:1px solid var(--sep2);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+body.d3 #annOverlay{padding:16px;}
+body.d3 .ann-header{padding:16px;gap:8px;}
+body.d3 .ann-header h3,
+body.d3 #nameChangeBox h3{margin:0;}
+body.d3 .ann-x{width:32px;height:32px;padding:0;}
+body.d3 .ann-x:hover{background:var(--fill);color:var(--t1);}
+body.d3 #annList{padding:8px 16px 16px;gap:8px;}
+body.d3 .ann-item,
+body.d3 .ann-item.important{border:1px solid var(--sep2);border-radius:8px;}
+body.d3 .ann-item.important{border-color:var(--t4);}
+body.d3 .ann-head{padding:16px;gap:8px;}
+body.d3 .ann-body{padding:0 16px 16px 32px;}
+body.d3 .ann-img{margin-top:8px;}
+body.d3 .ann-go{margin-top:8px;padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
+body.d3 #nameChangeBox{padding:24px;}
+body.d3 #nameChangeBox p{margin:8px 0 16px;}
+body.d3 #nameChangeBox .nc-current{margin:0 0 16px;}
+body.d3 #nameChangeInput{margin:0 0 8px;padding:8px 16px;border-radius:8px;border:1px solid var(--sep);}
+body.d3 #nameChangeInput:focus{border-color:var(--t2);box-shadow:none;}
+body.d3 #nameChangeErr{margin:0 0 16px;padding:0;color:var(--t1);}
+body.d3 .nc-btns{gap:8px;}
+body.d3 .nc-btn-cancel,
+body.d3 .nc-btn-submit{margin:0;padding:8px 16px;border-radius:8px;}
+body.d3 .nc-btn-submit{background:#fff;color:#000;}
+body.d3 .nc-btn-submit:hover:not(:disabled){background:#d9d9d9;}
+body.d3 .nc-btn-submit:disabled{background:var(--bg4);color:var(--t3);}
+body.d3 .popup-header{padding:16px;gap:8px;border-bottom-color:var(--sep2);}
+body.d3 .popup-title{gap:8px;}
+body.d3 .popup-close{width:32px;height:32px;padding:0;}
+body.d3 .popup-close:hover{color:var(--t1);}
+body.d3 #chatMsgs{padding:16px;gap:8px;}
+body.d3 #chatMsgs::-webkit-scrollbar-thumb{background:var(--bg4);}
+body.d3 .chat-msg{margin:0;padding:0;gap:8px;}
+body.d3 .popup-input-row{padding:16px;gap:8px;border-top-color:var(--sep2);}
+body.d3 > div[style*="z-index:900"]{padding:8px 16px!important;border-radius:8px!important;box-shadow:none!important;}
+body.d3 .popup-name-row,
+body.d3 .popup-msg-row{gap:8px;margin:0;}
+body.d3 .popup-input-row > div[style]{padding:0!important;}
+body.d3 #chatName,
+body.d3 #chatInput{padding:8px 16px;border-radius:8px;}
+body.d3 #chatName:focus,
+body.d3 #chatInput:focus{border-color:var(--t2);}
+body.d3 #chatSend{padding:8px 16px;border:1px solid var(--sep);background:var(--fill);color:var(--t1);}
+body.d3 #chatSend:hover{background:var(--bg4);border-color:var(--sep);}
+body.d3 #chatInput{min-width:0;}
 /* 読みやすさ：文字を大きく */
-body.d2 .clock-hm{font-weight:400;}
-body.d2 .clock-dt,
-body.d2 .name-bar-txt{font-size:16px;}
-body.d2 .app-lbl{font-size:14px;}
-body.d2 .tab,
-body.d2 .udomain,
-body.d2 .apps-label,
-body.d2 .ms-lbl,
-body.d2 .design-btn,
-body.d2 .name-change-btn,
-body.d2 #chatOpenBtn,
-body.d2 #annBtn{font-size:14px;}
-body.d2 .chat-msg,
-body.d2 #chatName,
-body.d2 #chatInput{font-size:14px;}
-body.d2 .chat-msg-time,
-body.d2 .popup-name-label,
-body.d2 .popup-input-row > div[style]{font-size:12px!important;}
-body.d2 .ubtn:disabled{opacity:.4;}
+body.d3 .clock-hm{font-weight:400;}
+body.d3 .clock-dt,
+body.d3 .name-bar-txt{font-size:16px;}
+body.d3 .app-lbl{font-size:14px;}
+body.d3 .tab,
+body.d3 .udomain,
+body.d3 .apps-label,
+body.d3 .ms-lbl,
+body.d3 .design-btn,
+body.d3 .name-change-btn,
+body.d3 #chatOpenBtn,
+body.d3 #annBtn{font-size:14px;}
+body.d3 .chat-msg,
+body.d3 #chatName,
+body.d3 #chatInput{font-size:14px;}
+body.d3 .chat-msg-time,
+body.d3 .popup-name-label,
+body.d3 .popup-input-row > div[style]{font-size:12px!important;}
+body.d3 .ubtn:disabled{opacity:.4;}
 /* アイコンに色を足す（単色） */
-body.d2 .sk-blue,body.d2 .sk-cobalt{--c:#4da3ff;}
-body.d2 .sk-green{--c:#3ddc84;}
-body.d2 .sk-orange{--c:#ff9f43;}
-body.d2 .sk-red{--c:#ff6b6b;}
-body.d2 .sk-purple{--c:#c58bff;}
-body.d2 .sk-teal{--c:#4dd4e8;}
-body.d2 .sk-indigo{--c:#8f9bff;}
-body.d2 .sk-gold{--c:#ffd43b;}
-body.d2 .sk-wine{--c:#ff6fa5;}
-body.d2 .app-shell .app-symbol{color:var(--c,var(--t1));}
-body.d2 .mode-switch.on .ms-track{background:#0a84ff;}
-body.d2 #tickerDot,
-body.d2 #onlineCount > div,
-body.d2 .popup-dot{background:#3ddc84!important;}
-body.d2 #annBtn svg{color:#ffd43b;}
-@media (max-width:480px){ body.d2 #tickerWrap{display:none;} }
+body.d3 .sk-blue,body.d3 .sk-cobalt{--c:#4da3ff;}
+body.d3 .sk-green{--c:#3ddc84;}
+body.d3 .sk-orange{--c:#ff9f43;}
+body.d3 .sk-red{--c:#ff6b6b;}
+body.d3 .sk-purple{--c:#c58bff;}
+body.d3 .sk-teal{--c:#4dd4e8;}
+body.d3 .sk-indigo{--c:#8f9bff;}
+body.d3 .sk-gold{--c:#ffd43b;}
+body.d3 .sk-wine{--c:#ff6fa5;}
+body.d3 .app-shell .app-symbol{color:var(--c,var(--t1));}
+body.d3 .mode-switch.on .ms-track{background:#0a84ff;}
+body.d3 #tickerDot,
+body.d3 #onlineCount > div,
+body.d3 .popup-dot{background:#3ddc84!important;}
+body.d3 #annBtn svg{color:#ffd43b;}
+@media (max-width:480px){ body.d3 #tickerWrap{display:none;} }
 
-/* ───── チャット LINE風（デザイン1・2共通） ───── */
+/* ───── チャット LINE風（デザイン共通。デザイン1は下で配色を上書き） ───── */
 #chatPopup#chatPopup{
   --t1:#111; --t2:#555; --t3:#999; --sep:#ddd; --sep2:#ddd; --fill:#f2f3f5;
   width:min(340px,calc(100vw - 28px));height:500px;
@@ -989,11 +989,11 @@ body.d2 #annBtn svg{color:#ffd43b;}
 #chatMenu div{background:#fff;padding:6px;border-radius:14px 14px 0 0;}
 #chatMenu button{display:block;width:100%;padding:11px;border:none;background:none;color:#111;font:15px inherit;cursor:pointer;}
 </style>
-<!-- ═══ 近未来デザイン：</head> の直前に貼り付ける ═══ -->
+<!-- ═══ デザイン1：近未来（body.d1） ═══ -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap');
 
-body:not(.d2){
+body.d1{
   --bg:#030712; --bg2:#0a1222; --bg3:#122038;
   --sep:rgba(94,234,255,.28); --sep2:rgba(94,234,255,.18);
   --fill:rgba(94,234,255,.09); --fill2:rgba(94,234,255,.07);
@@ -1003,14 +1003,14 @@ body:not(.d2){
 }
 
 /* 背景：光る地平線と細いグリッド */
-body:not(.d2) .wall{
+body.d1 .wall{
   animation:none;
   background:
     radial-gradient(ellipse 80% 35% at 50% 108%,rgba(34,211,238,.30),transparent 70%),
     radial-gradient(ellipse 60% 45% at 85% 0%,rgba(139,92,246,.22),transparent 70%),
     #030712;
 }
-body:not(.d2) .wall::after{
+body.d1 .wall::after{
   opacity:1;
   background-image:
     linear-gradient(rgba(94,234,255,.07) 1px,transparent 1px),
@@ -1021,35 +1021,35 @@ body:not(.d2) .wall::after{
 }
 
 /* 上部バー */
-body:not(.d2) .tab,
-body:not(.d2) .ucapsule,
-body:not(.d2) #chatOpenBtn,
-body:not(.d2) #tickerWrap,
-body:not(.d2) .name-change-btn,
-body:not(.d2) .design-btn{border-radius:999px;}
-body:not(.d2) .tab.active{
+body.d1 .tab,
+body.d1 .ucapsule,
+body.d1 #chatOpenBtn,
+body.d1 #tickerWrap,
+body.d1 .name-change-btn,
+body.d1 .design-btn{border-radius:999px;}
+body.d1 .tab.active{
   background:var(--fill);
   box-shadow:inset 0 0 0 1px var(--sep),0 0 12px rgba(34,211,238,.3);
 }
-body:not(.d2) .ubtn,
-body:not(.d2) .ubtn-close,
-body:not(.d2) #newTabBtn{border-radius:50%;}
+body.d1 .ubtn,
+body.d1 .ubtn-close,
+body.d1 #newTabBtn{border-radius:50%;}
 
 /* 時計 */
-body:not(.d2) .clock-hm{
+body.d1 .clock-hm{
   font-family:'Orbitron','Figtree',sans-serif;
   font-size:clamp(56px,17vw,88px);
   font-weight:400;letter-spacing:2px;text-shadow:none;
   color:#bff4ff;
   filter:drop-shadow(0 0 18px rgba(34,211,238,.65));
 }
-body:not(.d2) .clock-dt{letter-spacing:.2em;}
+body.d1 .clock-dt{letter-spacing:.2em;}
 
 /* 円形ツール */
-body:not(.d2) .apps-section{max-width:600px;margin:0 auto;}
-body:not(.d2) .app-grid{gap:26px 6px;}
-body:not(.d2) .app-item{min-width:0;}
-body:not(.d2) .app-shell{
+body.d1 .apps-section{max-width:600px;margin:0 auto;}
+body.d1 .app-grid{gap:26px 6px;}
+body.d1 .app-item{min-width:0;}
+body.d1 .app-shell{
   --c:#22d3ee;
   width:clamp(58px,16vw,74px);height:auto;aspect-ratio:1;
   border-radius:50%;overflow:visible;
@@ -1060,71 +1060,71 @@ body:not(.d2) .app-shell{
   transition:transform .2s,box-shadow .2s;
 }
 /* 外側の回転リング */
-body:not(.d2) .app-shell::before{
+body.d1 .app-shell::before{
   inset:-7px;border-radius:50%;
   background:conic-gradient(var(--c) 0 22%,transparent 0 50%,var(--c) 0 62%,transparent 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);
   mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);
   opacity:.65;transition:transform .6s,opacity .2s;
 }
-body:not(.d2) .app-item:hover .app-shell{
+body.d1 .app-item:hover .app-shell{
   transform:translateY(-3px);
   box-shadow:0 0 28px var(--c),inset 0 0 18px color-mix(in srgb,var(--c) 55%,transparent);
 }
-body:not(.d2) .app-item:hover .app-shell::before{transform:rotate(180deg);opacity:1;}
-body:not(.d2) .app-item:active .app-shell{transform:scale(.9);}
-body:not(.d2) .app-symbol{
+body.d1 .app-item:hover .app-shell::before{transform:rotate(180deg);opacity:1;}
+body.d1 .app-item:active .app-shell{transform:scale(.9);}
+body.d1 .app-symbol{
   width:42%;height:42%;color:#fff;
   filter:drop-shadow(0 0 5px var(--c));
 }
-body:not(.d2) .app-lbl{max-width:100%;margin-top:6px;overflow-wrap:anywhere;}
+body.d1 .app-lbl{max-width:100%;margin-top:6px;overflow-wrap:anywhere;}
 
-body:not(.d2) .sk-purple,body:not(.d2) .sk-indigo{--c:#a78bfa;}
-body:not(.d2) .sk-gold,body:not(.d2) .sk-orange{--c:#fbbf24;}
-body:not(.d2) .sk-red,body:not(.d2) .sk-wine{--c:#fb5c8a;}
-body:not(.d2) .sk-green{--c:#34f5a5;}
-body:not(.d2) .sk-graphite{--c:#94cfff;}
+body.d1 .sk-purple,body.d1 .sk-indigo{--c:#a78bfa;}
+body.d1 .sk-gold,body.d1 .sk-orange{--c:#fbbf24;}
+body.d1 .sk-red,body.d1 .sk-wine{--c:#fb5c8a;}
+body.d1 .sk-green{--c:#34f5a5;}
+body.d1 .sk-graphite{--c:#94cfff;}
 
 /* 右下・左下のボタン */
-body:not(.d2) #annBtn,
-body:not(.d2) #fullscreenBtn{
+body.d1 #annBtn,
+body.d1 #fullscreenBtn{
   border:1px solid var(--sep);color:var(--blue-l);
   box-shadow:0 0 16px rgba(34,211,238,.35);
 }
 
 /* ウィンドウ類 */
-body:not(.d2) #annBox,
-body:not(.d2) #nameChangeBox{
+body.d1 #annBox,
+body.d1 #nameChangeBox{
   background:rgba(7,16,32,.96);
   border:1px solid var(--sep);
   box-shadow:0 0 40px rgba(34,211,238,.25);
 }
 
 /* チャット */
-body:not(.d2) #chatPopup#chatPopup{
+body.d1 #chatPopup#chatPopup{
   --t1:#eafaff; --t2:#b8d8ea; --t3:#7d9cb3; --sep2:rgba(94,234,255,.2); --fill:#0f1d35;
   background:#060d1c;color:#eafaff;border:1px solid var(--sep);
   box-shadow:0 0 36px rgba(34,211,238,.3);
 }
-body:not(.d2) #chatPopup .popup-header,
-body:not(.d2) #chatPopup .popup-input-row,
-body:not(.d2) #chatPopup #chatReply{background:#0a1528;color:#b8d8ea;}
-body:not(.d2) #chatPopup#chatPopup #chatMsgs{background:#060d1c;}
-body:not(.d2) #chatPopup .popup-title,
-body:not(.d2) #chatPopup .popup-close,
-body:not(.d2) #chatPopup .cm-name,
-body:not(.d2) #chatPopup .chat-msg-time{color:#8fdcf0;}
-body:not(.d2) #chatPopup .cm-bub{background:#132440;color:#eafaff;}
-body:not(.d2) #chatPopup .chat-msg.me .cm-bub{background:#0e6f8a;}
-body:not(.d2) #chatPopup .chat-msg.other.first .cm-bub::before{border-right-color:#132440;}
-body:not(.d2) #chatPopup .chat-msg.me.first .cm-bub::before{border-left-color:#0e6f8a;}
-body:not(.d2) #chatPopup#chatPopup #chatName,
-body:not(.d2) #chatPopup#chatPopup #chatInput{background:#132440;color:#eafaff;}
-body:not(.d2) #chatPopup#chatPopup #chatSend{background:#22d3ee;color:#031018;}
+body.d1 #chatPopup .popup-header,
+body.d1 #chatPopup .popup-input-row,
+body.d1 #chatPopup #chatReply{background:#0a1528;color:#b8d8ea;}
+body.d1 #chatPopup#chatPopup #chatMsgs{background:#060d1c;}
+body.d1 #chatPopup .popup-title,
+body.d1 #chatPopup .popup-close,
+body.d1 #chatPopup .cm-name,
+body.d1 #chatPopup .chat-msg-time{color:#8fdcf0;}
+body.d1 #chatPopup .cm-bub{background:#132440;color:#eafaff;}
+body.d1 #chatPopup .chat-msg.me .cm-bub{background:#0e6f8a;}
+body.d1 #chatPopup .chat-msg.other.first .cm-bub::before{border-right-color:#132440;}
+body.d1 #chatPopup .chat-msg.me.first .cm-bub::before{border-left-color:#0e6f8a;}
+body.d1 #chatPopup#chatPopup #chatName,
+body.d1 #chatPopup#chatPopup #chatInput{background:#132440;color:#eafaff;}
+body.d1 #chatPopup#chatPopup #chatSend{background:#22d3ee;color:#031018;}
 
 @media (prefers-reduced-motion:reduce){
-  body:not(.d2) .app-shell,
-  body:not(.d2) .app-shell::before{transition:none;}
+  body.d1 .app-shell,
+  body.d1 .app-shell::before{transition:none;}
 }
 </style>
 </head>
@@ -1651,19 +1651,24 @@ function tick(){
 tick(); setInterval(tick,1000);
 updateNameBarUI();
 applyModeUI();
-/* デザイン切り替え（選択は記憶される） */
-let design = lsGet('design_2')==='2' ? '2' : '1';
+/* デザイン切り替え 1→2→3→1（選択は記憶される）
+   1: 近未来 / 2: 前のデザイン / 3: 黒・モノクロ */
+let design = lsGet('design_3');
+if(!['1','2','3'].includes(design)){
+  design = lsGet('design_2')==='2' ? '3' : '1';   // 旧デザイン2を選んでいた人はデザイン3へ
+}
 function applyDesign(){
-  document.body.classList.toggle('d2', design==='2');
+  document.body.classList.toggle('d1', design==='1');
+  document.body.classList.toggle('d3', design==='3');
   document.getElementById('designBtn').textContent='🎨 デザイン'+design;
 }
 function toggleDesign(){
-  design = design==='2' ? '1' : '2';
-  lsSet('design_2',design);
+  design = design==='1' ? '2' : design==='2' ? '3' : '1';
+  lsSet('design_3',design);
   applyDesign();
 }
 applyDesign();
-/* 絵文字を線アイコンと切り替えられる形に包む（デザイン1は絵文字のまま） */
+/* 絵文字を線アイコンと切り替えられる形に包む（デザイン1・2は絵文字のまま） */
 const LINE_ICONS = {
   '🔒':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   '🔓':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',

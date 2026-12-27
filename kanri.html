@@ -543,6 +543,9 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
       <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer;">
         <input type="checkbox" id="annPopup">開いたら全員に表示（宛先が個人なら本人のみ／アンケートは回答するまで毎回）
       </label>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;margin:0;cursor:pointer;">
+        <input type="checkbox" id="annOnce">📌 必読（初回だけ画面に表示。「閉じる」を押すまで閉じられない）
+      </label>
       <div style="display:flex;gap:10px;">
         <button class="annp-btn" id="annSubmitBtn" onclick="submitAnn()">📢 投稿する</button>
         <button class="annp-btn sub" id="annCancelBtn" onclick="cancelAnnEdit()" style="display:none;">編集をやめる</button>
@@ -1406,7 +1409,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
       <div class="annp-item ${a.important ? 'important' : ''}">
         <div class="annp-item-main">
           <div class="annp-item-title">${a.important ? '⚠️ ' : ''}${escapeHTML(a.title || '(無題)')}</div>
-          <div class="annp-item-meta">${escapeHTML(a.date || '日付なし')}${a.to && a.to.length ? ' ／ 👤 ' + escapeHTML(((allUsers.find(u => u.id === a.to[0]) || {}).name) || a.toName || '個人') + ' 宛' : ' ／ 全員'}${a.url ? ' ／ 🔗 リンクあり' : ''}${a.image ? ' ／ 🖼 画像あり' : ''}</div>
+          <div class="annp-item-meta">${escapeHTML(a.date || '日付なし')}${a.to && a.to.length ? ' ／ 👤 ' + escapeHTML(((allUsers.find(u => u.id === a.to[0]) || {}).name) || a.toName || '個人') + ' 宛' : ' ／ 全員'}${a.url ? ' ／ 🔗 リンクあり' : ''}${a.image ? ' ／ 🖼 画像あり' : ''}${a.once ? ' ／ 📌 必読' : ''}</div>
           <div class="annp-item-body">${escapeHTML(a.body || '')}</div>
         </div>
         <div class="annp-item-btns">
@@ -1426,6 +1429,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     document.getElementById('annImportant').checked = false;
     document.getElementById('annPoll').value = '';
     document.getElementById('annPopup').checked = false;
+    document.getElementById('annOnce').checked = false;
     document.getElementById('annTo').value = '';
     document.getElementById('annDate').value = annToday();
     document.getElementById('annSubmitBtn').textContent = '📢 投稿する';
@@ -1448,6 +1452,7 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     document.getElementById('annImportant').checked = !!a.important;
     document.getElementById('annPoll').value = ((a.poll && a.poll.options) || []).join('\n');
     document.getElementById('annPopup').checked = a.popup === true;
+    document.getElementById('annOnce').checked = a.once === true;
     document.getElementById('annTo').value = (a.to && a.to[0]) || '';
     document.getElementById('annDate').value = a.date || annToday();
     document.getElementById('annSubmitBtn').textContent = '💾 更新する';
@@ -1471,6 +1476,8 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
     if (options.length === 1) { showToast('⚠ 選択肢は2つ以上入力してください'); return; }
     const poll = options.length ? { options } : null;
     const popup = document.getElementById('annPopup').checked;
+    const once = document.getElementById('annOnce').checked;
+    if (once && poll) { showToast('⚠ 必読とアンケートは同時に使えません', 4000); return; }
     if (url && !/^https?:\/\//i.test(url)) { showToast('⚠ リンクは http:// か https:// で始めてください', 4000); return; }
     const image = annImageValue();
     if (image && !annImgOk(image)) { showToast('⚠ 画像URLは http:// か https:// で始めてください', 4000); return; }
@@ -1483,9 +1490,9 @@ role: admin / subadmin / user　　password はハッシュ化して保存され
       if (annEditingKey) {
         const idx = next.findIndex(a => annKey(a) === annEditingKey);
         if (idx < 0) { showToast('⚠ 編集対象が見つかりません（他で削除された可能性）', 4000); resetAnnForm(); return; }
-        next[idx] = { ...next[idx], title, body, date, url, image, important, to, toName, poll, popup };
+        next[idx] = { ...next[idx], title, body, date, url, image, important, to, toName, poll, popup, once };
       } else {
-        next.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, body, date, url, image, important, to, toName, poll, popup });
+        next.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, body, date, url, image, important, to, toName, poll, popup, once });
       }
       if (JSON.stringify(next).length > 900000) {
         showToast('⚠ お知らせ全体の容量が上限に近すぎます。古いお知らせを消すか、画像をURL指定にしてください', 6000);

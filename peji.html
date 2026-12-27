@@ -1304,6 +1304,16 @@ body.d2 .ann-item:nth-child(8){--d:0.61s;}
 @media (prefers-reduced-motion:reduce){
   body.d2 #annBox,body.d2 .ann-header h3,body.d2 .ann-item,body.d2 .ann-title,body.d2 .ann-item.open .ann-text{animation:none;}
 }
+
+/* ───── 必読お知らせ（全デザイン共通） ───── */
+#onceDlg{margin:auto;width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;overflow:hidden;border:1px solid rgba(110,170,255,.45);border-radius:20px;background:#0b0f1a;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.8);}
+#onceDlg[open]{display:flex;flex-direction:column;animation:ncIn .35s cubic-bezier(.22,1,.36,1) both;}
+#onceDlg::backdrop{background:rgba(0,0,0,.8);}
+#onceDlg h3{flex-shrink:0;padding:16px;text-align:center;font-size:18px;letter-spacing:.16em;background:linear-gradient(180deg,#1f6fe8,#0a357f);border-bottom:2px solid #5cb3ff;}
+#onceDlg .once-main{overflow-y:auto;min-height:0;padding:24px 20px;text-align:center;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;}
+#onceDlg .once-title{display:block;margin-bottom:8px;font-size:17px;}
+#onceDlg img{display:block;max-width:100%;margin:12px auto 0;border-radius:10px;}
+#onceDlg button{flex-shrink:0;align-self:center;min-width:180px;margin:0 0 18px;padding:11px 0;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,#2b8cff,#0b52d6);color:#fff;font:700 14px inherit;font-family:inherit;letter-spacing:.2em;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -1876,7 +1886,7 @@ const LINE_ICONS = {
 };
 const ICON_RE = new RegExp('((?:'+Object.keys(LINE_ICONS).join('|')+')\\uFE0F?)','g');
 /* ユーザーが書いた文章（チャット・名前・お知らせ本文）は変えない */
-const ICON_SKIP = '.ic,script,style,textarea,#chatMsgs,#tickerWrap,#nameBarTxt,#ncCurrentName,.ann-text';
+const ICON_SKIP = '#onceDlg,.ic,script,style,textarea,#chatMsgs,#tickerWrap,#nameBarTxt,#ncCurrentName,.ann-text';
 function iconize(root){
   const list=[];
   if(root.nodeType===3) list.push(root);
@@ -2693,6 +2703,7 @@ window.refreshAnn=function(){
   annItems=annRaw.filter(a=>a&&(a.title||a.body)&&annForMe(a)).map(a=>({...a}));
   annItems.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   renderAnnBadge();
+  showOnce();
   if(document.getElementById('annOverlay').classList.contains('open')) renderAnnList(annReadSet());
 };
 
@@ -2757,7 +2768,7 @@ async function renderPoll(a,el){
 }
 async function annNeedsPopup(){
   for(const a of annItems){
-    if(a.popup!==true) continue;
+    if(a.popup!==true||a.once===true) continue;
     if(!annOptions(a).length) return true;
     try{ if((await annMyVote(a))===null) return true; }catch(e){ console.error('poll',e); }
   }
@@ -2841,6 +2852,43 @@ document.getElementById('annTabs').addEventListener('click',e=>{
   if(e.target.dataset.f) annFilter(e.target.dataset.f);
 });
 
+/* ── 必読お知らせ：初回だけ表示。「閉じる」を押すまで閉じられない ── */
+const LS_ONCE='annOnce_1';
+function onceSeen(){ try{ return new Set(JSON.parse(lsGet(LS_ONCE)||'[]')); }catch(e){ return new Set(); } }
+function showOnce(){
+  const seen=onceSeen();
+  const open=document.getElementById('onceDlg');
+  if(open){
+    if(annItems.some(a=>a.once===true&&annId(a)===open.dataset.id)) return;
+    open.dataset.done='1'; open.close(); open.remove();          // 削除された場合は消す
+  }
+  const a=annItems.filter(x=>x.once===true&&!seen.has(annId(x))).pop();   // 古いものから順に
+  if(!a) return;
+  const d=document.createElement('dialog');
+  d.id='onceDlg'; d.dataset.id=annId(a);
+  const h=document.createElement('h3'); h.textContent='お知らせ';
+  const main=document.createElement('div'); main.className='once-main';
+  if(a.title&&a.title!=='お知らせ'){
+    const t=document.createElement('b'); t.className='once-title'; t.textContent=a.title; main.appendChild(t);
+  }
+  main.appendChild(document.createTextNode(a.body||''));
+  if(a.image&&/^(https?:\/\/|data:image\/)/i.test(a.image)){
+    const im=document.createElement('img'); im.alt=''; im.src=a.image; im.onerror=()=>im.remove(); main.appendChild(im);
+  }
+  const b=document.createElement('button'); b.type='button'; b.textContent='閉じる';
+  b.onclick=()=>{
+    const set=onceSeen(); set.add(d.dataset.id); lsSet(LS_ONCE,JSON.stringify([...set].slice(-200)));
+    const r=annReadSet(); r.add(d.dataset.id); annSaveRead(r); renderAnnBadge();
+    d.dataset.done='1'; d.close(); d.remove();
+    showOnce();
+  };
+  d.append(h,main,b);
+  d.addEventListener('cancel',e=>e.preventDefault());           // Esc で閉じさせない
+  d.addEventListener('close',()=>{ if(d.isConnected&&!d.dataset.done) d.showModal(); });
+  document.body.appendChild(d);
+  d.showModal();
+}
+
 window.openAnnouncements=function(){
   annFilter('all');
   renderAnnList(annReadSet());                         // 開いた時点の未読を ● で表示
@@ -2868,10 +2916,11 @@ onSnapshot(doc(db,'config','announcements_2'),snap=>{
   annItems.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   renderAnnBadge();
   if(document.getElementById('annOverlay').classList.contains('open')) renderAnnList(annReadSet());
+  showOnce();
   if(annFirst){
     annFirst=false;
     const r=annReadSet();
-    const auto=ANN_AUTO_OPEN==='always'||(ANN_AUTO_OPEN==='unread'&&annItems.some(a=>a.popup!==false&&!r.has(annId(a))));
+    const auto=ANN_AUTO_OPEN==='always'||(ANN_AUTO_OPEN==='unread'&&annItems.some(a=>a.once!==true&&a.popup!==false&&!r.has(annId(a))));
     if(annItems.length&&auto) openAnnouncements();
     else annNeedsPopup().then(need=>{ if(need) openAnnouncements(); });
   }

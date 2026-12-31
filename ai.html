@@ -468,7 +468,7 @@ async function loadModel() {
     statusEl.textContent = `${select.selectedOptions[0].text} · 端末内で実行中。AIの回答は間違うことがあります。`;
   } catch (e) {
     console.error(e); // 詳しい原因は開発者ツールで確認できる
-    statusEl.textContent = "AIモデルを準備できませんでした。通信状況を確認して、ページを再読み込みしてください。";
+    statusEl.textContent = "読み込みエラー: " + e.message;
     statusEl.classList.add("error");
   } finally {
     loading = false;

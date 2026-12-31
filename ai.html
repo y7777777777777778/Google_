@@ -4,34 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>min-pro-AI</title>
-  /* AI隼人の漫画風吹き出し */
-.msg.ai .body {
-  position: relative;
-  display: inline-block;
-  background: #30384c;
-  color: #fff;
-  padding: 14px 18px;
-  border-radius: 18px;
-  border: 1px solid #46516b;
-  max-width: 90%;
-  box-shadow: 0 4px 15px #0003;
-}
-
-/* 吹き出しのしっぽ */
-.msg.ai .body::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 16px;
-  border-width: 8px 10px 8px 0;
-  border-style: solid;
-  border-color: transparent #30384c transparent transparent;
-}
-
-/* ユーザーの吹き出し */
-.msg.user .body {
-  border-radius: 18px 18px 4px 18px;
-}
 <style>
   :root {
     --bg: #212121; --side: #171717; --surface: #2f2f2f; --hover: #3a3a3a;
@@ -147,6 +119,32 @@
     .msg.ai { gap: 10px; }
     #preview { position: fixed; inset: 0; width: 100%; z-index: 20; }
   }
+/* AI隼人の漫画風吹き出し */
+.msg.ai .body {
+  position: relative;
+  display: inline-block;
+  background: #30384c;
+  color: #fff;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid #46516b;
+  max-width: 90%;
+  box-shadow: 0 4px 15px #0003;
+}
+
+.msg.ai .body::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 16px;
+  border-width: 8px 10px 8px 0;
+  border-style: solid;
+  border-color: transparent #30384c transparent transparent;
+}
+
+.msg.user .body {
+  border-radius: 18px 18px 4px 18px;
+}
 </style>
 </head>
 <body>

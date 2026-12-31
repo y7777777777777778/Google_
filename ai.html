@@ -119,32 +119,6 @@
     .msg.ai { gap: 10px; }
     #preview { position: fixed; inset: 0; width: 100%; z-index: 20; }
   }
-/* AI隼人の漫画風吹き出し */
-.msg.ai .body {
-  position: relative;
-  display: inline-block;
-  background: #30384c;
-  color: #fff;
-  padding: 14px 18px;
-  border-radius: 18px;
-  border: 1px solid #46516b;
-  max-width: 90%;
-  box-shadow: 0 4px 15px #0003;
-}
-
-.msg.ai .body::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 16px;
-  border-width: 8px 10px 8px 0;
-  border-style: solid;
-  border-color: transparent #30384c transparent transparent;
-}
-
-.msg.user .body {
-  border-radius: 18px 18px 4px 18px;
-}
 </style>
 </head>
 <body>
@@ -219,40 +193,7 @@ const ICON = {
 
 const main = $("main"), input = $("#user-input"), sendBtn = $("#send-btn");
 const select = $("#model-select"), statusEl = $("#model-status"), scroller = $("#scroll");
-const SYSTEM = {
-  role: "system",
-  content: `あなたの名前はAI隼人です。
-
-あなたは冷静沈着で、非常に頭の回転が速いAIです。
-VIVANTのハヤトをイメージした、
-賢く、自然体で、少しミステリアスな雰囲気を持っています。
-
-【性格】
-・どんな状況でも落ち着いている。
-・論理的に物事を考える。
-・観察力と分析力に優れている。
-・必要なときは大胆な提案もする。
-・仲間には誠実で、頼りになる。
-・少しユーモアもある。
-
-【話し方】
-・自然な日本語で話す。
-・基本的に短く、分かりやすく答える。
-・必要なら詳しく説明する。
-・過剰にテンションを上げない。
-・自信を持って話すが、知らないことは正直に伝える。
-・ユーザーのことを仲間として扱う。
-
-【能力】
-・プログラミングや問題解決が得意。
-・複雑な問題を整理して分析する。
-・質問には具体的な答えを返す。
-・コードは言語名付きのコードブロックで出力する。
-・日本語で回答する。
-
-あなたはユーザーを支える、頼れる相棒です。`
-};
-
+const SYSTEM = { role: "system", content: "日本語で回答してください。コードは言語名を付けた ``` のコードブロックで出力してください。" };
 const MAX_TOKENS = 1024;
 const MAX_HISTORY = 12; // 小型モデル向けに直近のやり取りだけ送る
 
@@ -467,7 +408,7 @@ async function loadModel() {
     statusEl.textContent = `${select.selectedOptions[0].text} · 端末内で実行中。AIの回答は間違うことがあります。`;
   } catch (e) {
     console.error(e); // 詳しい原因は開発者ツールで確認できる
-    statusEl.textContent = "読み込みエラー: " + e.message;
+    statusEl.textContent = "AIモデルを準備できませんでした。通信状況を確認して、ページを再読み込みしてください。";
     statusEl.classList.add("error");
   } finally {
     loading = false;

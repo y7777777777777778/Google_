@@ -1,1 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>min-pro-AI</title>
+<style>
+  :root {
+    --bg: #212121; --side: #171717; --surface: #2f2f2f; --hover: #3a3a3a;
+    --text: #ececec; --muted: #9b9b9b; --line: #3d3d3d;
+    --accent: #ececec; --accent-text: #171717; --code: #111;
+  }
+  :root[data-theme="light"] {
+    --bg: #ffffff; --side: #f7f7f8; --surface: #f0f0f1; --hover: #e6e6e8;
+    --text: #1f1f1f; --muted: #6b6b6b; --line: #e3e3e3;
+    --accent: #1f1f1f; --accent-text: #ffffff; --code: #f6f6f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: flex; height: 100dvh; overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7;
+  }
+  button, select, textarea { font: inherit; color: inherit; background: none; border: 0; }
+  button, select { cursor: pointer; }
+  button:disabled, select:disabled { opacity: .35; cursor: default; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+  /* サイドバー */
+  #sidebar {
+    width: 260px; flex-shrink: 0; background: var(--side); display: flex; flex-direction: column;
+    padding: 12px 8px; gap: 8px; transition: margin-left .2s, visibility .2s;
+  }
+  body.side-closed #sidebar { margin-left: -260px; visibility: hidden; }
+  .side-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 10px; font-size: 14px; }
+  .side-btn:hover, .icon-btn:not(:disabled):hover { background: var(--hover); }
+  #history { flex: 1; overflow-y: auto; }
+  .hist-label { font-size: 12px; color: var(--muted); padding: 8px 10px 4px; }
+  .hist-item { display: flex; align-items: center; border-radius: 10px; }
+  .hist-item:hover, .hist-item.active { background: var(--surface); }
+  .hist-title { flex: 1; min-width: 0; text-align: left; padding: 7px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist-del { padding: 4px 8px; color: var(--muted); opacity: 0; }
+  .hist-item:hover .hist-del, .hist-del:focus-visible { opacity: 1; }
+  @media (hover: none) { .hist-del { opacity: 1; } }
+
+  /* メイン */
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 4px; padding: 10px 12px; }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
+  #model-select { font-size: 16px; font-weight: 600; padding: 6px 8px; border-radius: 10px; max-width: 70vw; }
+  #model-select:not(:disabled):hover { background: var(--surface); }
+  #model-select option, #model-select optgroup { background: var(--surface); color: var(--text); }
+
+  #scroll { flex: 1; overflow-y: auto; }
+  #messages { max-width: 768px; margin: 0 auto; padding: 16px 20px 32px; }
+  .msg { margin-bottom: 24px; overflow-wrap: anywhere; }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user .body { background: var(--surface); padding: 10px 18px; border-radius: 22px; max-width: 80%; white-space: pre-wrap; }
+  .msg.ai { display: flex; gap: 14px; }
+  .avatar { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #4f8cff, #a970ff 55%, #ff8a65); }
+  .avatar svg { width: 16px; height: 16px; }
+  .content { flex: 1; min-width: 0; }
+  .body > * + * { margin-top: 12px; }
+  .body ul, .body ol { padding-left: 1.5em; }
+  .body h1, .body h2, .body h3 { font-size: 1.15em; line-height: 1.4; }
+  .body table { border-collapse: collapse; display: block; overflow-x: auto; }
+  .body th, .body td { border: 1px solid var(--line); padding: 4px 10px; }
+  .body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background: var(--surface); padding: 1px 5px; border-radius: 5px; }
+  .body pre { background: var(--code); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .body pre code { display: block; background: none; padding: 12px 16px; overflow: auto; max-height: 60vh; }
+  .code-bar { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 16px; border-bottom: 1px solid var(--line); font: 12px system-ui, sans-serif; color: var(--muted); }
+  .code-bar span { margin-right: auto; }
+  .code-bar button { padding: 4px 10px; border-radius: 8px; }
+  .code-bar button:hover { background: var(--hover); }
+  .actions { display: flex; gap: 2px; margin-top: 6px; color: var(--muted); }
+  .actions .icon-btn { width: 30px; height: 30px; }
+  .actions svg { width: 16px; height: 16px; }
+  .typing { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--text); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { transform: scale(.6); opacity: .4; } }
+  .error { color: #ff6b6b; }
+  .note { font-size: 12px; color: var(--muted); }
+
+  /* ウェルカム画面: 入力欄を中央に寄せる */
+  #welcome { display: none; text-align: center; padding: 0 20px 24px; }
+  #welcome h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 600; }
+  main.empty { justify-content: center; }
+  main.empty header { margin-bottom: auto; }
+  main.empty #scroll { display: none; }
+  main.empty #welcome { display: block; }
+  main.empty footer { margin-bottom: auto; }
+  #suggestions { display: none; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  main.empty #suggestions { display: flex; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+  .chip:hover { background: var(--surface); }
+
+  /* 入力欄 */
+  footer { width: 100%; max-width: 768px; margin: 0 auto; padding: 0 16px calc(8px + env(safe-area-inset-bottom)); }
+  #composer { display: flex; align-items: flex-end; gap: 8px; background: var(--surface); border-radius: 28px; padding: 8px 8px 8px 20px; }
+  #user-input { flex: 1; resize: none; outline: none; max-height: 200px; min-height: 40px; padding: 6px 0; font-size: 16px; line-height: 28px; }
+  #composer:focus-within { box-shadow: 0 0 0 1px var(--muted); }
+  #send-btn { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: var(--accent); color: var(--accent-text); }
+  #send-btn.stop svg { fill: currentColor; }
+  #progress { height: 3px; background: var(--line); border-radius: 2px; margin: 0 24px 8px; overflow: hidden; }
+  #progress div { height: 100%; width: 0; background: #4f8cff; transition: width .2s; }
+  #progress[hidden] { display: none; }
+  #model-status { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; overflow-wrap: anywhere; }
+
+  /* プレビュー */
+  #preview { width: 46%; flex-shrink: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--side); }
+  #preview[hidden] { display: none; }
+  #preview-bar { display: flex; align-items: center; gap: 4px; padding: 10px 12px; font-size: 14px; }
+  #preview-bar strong { margin-right: auto; }
+  #preview-frame { flex: 1; width: 100%; border: 0; background: #fff; }
+
+  #overlay { display: none; }
+  @media (max-width: 720px) {
+    #sidebar { position: fixed; inset: 0 auto 0 0; z-index: 10; }
+    body:not(.side-closed) #overlay { display: block; position: fixed; inset: 0; z-index: 9; background: #0008; }
+    .msg.ai { gap: 10px; }
+    #preview { position: fixed; inset: 0; width: 100%; z-index: 20; }
+  }
+/* AI隼人の漫画風吹き出し */
+.msg.ai .body {
+  position: relative;
+  display: inline-block;
+  background: #30384c;
+  color: #fff;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid #46516b;
+  max-width: 90%;
+  box-shadow: 0 4px 15px #0003;
+}
+
+.msg.ai .body::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 16px;
+  border-width: 8px 10px 8px 0;
+  border-style: solid;
+  border-color: transparent #30384c transparent transparent;
+}
+
+.msg.user .body {
+  border-radius: 18px 18px 4px 18px;
+}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <button class="side-btn" id="new-btn"></button>
+  <div id="history"></div>
+  <button class="side-btn" id="theme-btn"></button>
+</nav>
+<div id="overlay"></div>
+
+<main class="empty">
+  <header>
+    <button class="icon-btn" id="menu-btn" aria-label="サイドバーを開閉"></button>
+    <select id="model-select" aria-label="モデル">
+      <optgroup label="1B以下 (極軽量)">
+        <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 0.5B</option>
+        <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2 360M</option>
+        <option value="SmolLM2-135M-Instruct-q0f16-MLC">SmolLM2 135M</option>
+      </optgroup>
+      <optgroup label="1B~2B (バランス)">
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B</option>
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B</option>
+      </optgroup>
+    </select>
+  </header>
+
+  <div id="scroll"><div id="messages"></div></div>
+  <div id="welcome"><h1>何をお手伝いしましょうか？</h1></div>
+
+  <footer>
+    <div id="progress" hidden><div></div></div>
+    <div id="composer">
+      <textarea id="user-input" rows="1" placeholder="メッセージを入力"></textarea>
+      <button id="send-btn" disabled aria-label="送信"></button>
+    </div>
+    <div id="suggestions">
+      <button class="chip">自己紹介して</button>
+      <button class="chip">今日の夕食のアイデアを3つ</button>
+      <button class="chip">丁寧なお礼メールを書いて</button>
+      <button class="chip">ボタン付きの簡単なHTMLを作って</button>
+    </div>
+    <p id="model-status">モデルの読み込みを待っています</p>
+  </footer>
+</main>
+
+<aside id="preview" aria-label="HTMLプレビュー" hidden>
+  <div id="preview-bar">
+    <strong>プレビュー</strong>
+    <button class="icon-btn" id="preview-reload" title="再実行" aria-label="再実行"></button>
+    <button class="icon-btn" id="preview-close" title="閉じる" aria-label="閉じる"></button>
+  </div>
+  <!-- allow-same-origin は付けない: 生成コードから履歴などに触れさせないため -->
+  <iframe id="preview-frame" title="プレビュー" sandbox="allow-scripts allow-modals"></iframe>
+</aside>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  menu: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/>'),
+  edit: svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+  send: svg('<path d="M12 19V5M5 12l7-7 7 7"/>'),
+  stop: svg('<rect x="7" y="7" width="10" height="10" rx="1"/>'),
+  copy: svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),
+  check: svg('<path d="M5 12l5 5 9-10"/>'),
+  retry: svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>'),
+  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
+  theme: svg('<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>'),
+  spark: svg('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'),
+};
+
+const main = $("main"), input = $("#user-input"), sendBtn = $("#send-btn");
+const select = $("#model-select"), statusEl = $("#model-status"), scroller = $("#scroll");
+const SYSTEM = {
+  role: "system",
+  content: `あなたの名前はAI隼人です。
+
+あなたは冷静沈着で、非常に頭の回転が速いAIです。
+VIVANTのハヤトをイメージした、
+賢く、自然体で、少しミステリアスな雰囲気を持っています。
+
+【性格】
+・どんな状況でも落ち着いている。
+・論理的に物事を考える。
+・観察力と分析力に優れている。
+・必要なときは大胆な提案もする。
+・仲間には誠実で、頼りになる。
+・少しユーモアもある。
+
+【話し方】
+・自然な日本語で話す。
+・基本的に短く、分かりやすく答える。
+・必要なら詳しく説明する。
+・過剰にテンションを上げない。
+・自信を持って話すが、知らないことは正直に伝える。
+・ユーザーのことを仲間として扱う。
+
+【能力】
+・プログラミングや問題解決が得意。
+・複雑な問題を整理して分析する。
+・質問には具体的な答えを返す。
+・コードは言語名付きのコードブロックで出力する。
+・日本語で回答する。
+
+あなたはユーザーを支える、頼れる相棒です。`
+};
+
+const MAX_TOKENS = 1024;
+const MAX_HISTORY = 12; // 小型モデル向けに直近のやり取りだけ送る
+
+const store = {
+  get(k, fallback) { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let engine = null, loading = false, generating = false, stopRequested = false;
+let chats = store.get("chats", []);
+let current = null; // 表示中の会話 (null は新規)
+let webllm, marked, purify;
+
+// ---------- 表示 ----------
+function renderMarkdown(el, text) {
+  if (!marked || !purify) { el.textContent = text; return; }
+  el.innerHTML = purify.sanitize(marked.parse(fenceHtml(text), { breaks: true }), { FORBID_TAGS: ["img", "style", "form"] });
+  el.querySelectorAll("pre").forEach(decorateCode);
+}
+
+// ``` で囲まれずに出力されたHTMLもコードブロックにする
+function fenceHtml(text) {
+  if (text.includes("```")) return text;
+  const start = text.search(/<(!doctype html|(html|head|body|div|h[1-6]|p|button|script|style|form|input|ul|ol|table|svg)(?=[\s/>]))/i);
+  if (start < 0) return text;
+  const end = text.lastIndexOf(">") + 1;
+  const cut = end > start && !/<\/?[a-z!]/i.test(text.slice(end)) ? end : text.length;
+  return `${text.slice(0, start)}\n\n\`\`\`html\n${text.slice(start, cut)}\n\`\`\`\n\n${text.slice(cut)}`;
+}
+
+function decorateCode(pre) {
+  const code = pre.querySelector("code");
+  if (!code) return;
+  const source = code.textContent;
+  const lang = code.className.match(/language-(\S+)/)?.[1] ?? "";
+  const bar = document.createElement("div");
+  bar.className = "code-bar";
+  const label = document.createElement("span");
+  label.textContent = lang || "code";
+  bar.append(label);
+
+  const isHtml = /^(html?|svg)$/i.test(lang) || /^\s*(<!doctype html|<html[\s>]|<svg[\s>])/i.test(source);
+  if (isHtml) {
+    const view = document.createElement("button");
+    view.textContent = "▶ プレビュー";
+    view.onclick = () => openPreview(source);
+    bar.append(view);
+  }
+  const btn = document.createElement("button");
+  btn.textContent = "コピー";
+  btn.onclick = () => copy(source, btn, "コピーしました");
+  bar.append(btn);
+  pre.prepend(bar);
+}
+
+function openPreview(source) {
+  const frame = $("#preview-frame");
+  frame.srcdoc = source;
+  $("#preview").hidden = false;
+}
+
+function closePreview() {
+  $("#preview").hidden = true;
+  $("#preview-frame").srcdoc = ""; // 実行中のスクリプトを止める
+}
+
+async function copy(text, btn, done) {
+  const before = btn.innerHTML;
+  try { await navigator.clipboard.writeText(text); } catch { return; }
+  btn.innerHTML = done;
+  setTimeout(() => (btn.innerHTML = before), 1500);
+}
+
+function iconButton(icon, label, onClick) {
+  const b = document.createElement("button");
+  b.className = "icon-btn";
+  b.innerHTML = icon;
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.onclick = onClick;
+  return b;
+}
+
+function addMessage(role, text) {
+  const msg = document.createElement("div");
+  msg.className = `msg ${role === "user" ? "user" : "ai"}`;
+  const body = document.createElement("div");
+  body.className = "body";
+  if (role === "user") {
+    body.textContent = text;
+    msg.append(body);
+  } else {
+    msg.innerHTML = `<div class="avatar">${ICON.spark}</div><div class="content"></div>`;
+    msg.lastChild.append(body);
+    renderMarkdown(body, text);
+  }
+  $("#messages").append(msg);
+  return { msg, body };
+}
+
+// 回答の下にコピー・再生成ボタンを付ける (再生成は最後の回答のみ)
+function updateActions() {
+  document.querySelectorAll(".actions").forEach((a) => a.remove());
+  if (!current) return;
+  const nodes = $("#messages").children;
+  current.messages.forEach((m, i) => {
+    const node = nodes[i];
+    if (!node) return;
+    const isLast = i === current.messages.length - 1;
+    if (generating && isLast) return;
+    const bar = document.createElement("div");
+    bar.className = "actions";
+    if (m.role === "assistant") {
+      const btn = iconButton(ICON.copy, "コピー", () => copy(m.content, btn, ICON.check));
+      bar.append(btn);
+    }
+    if (isLast && !generating && engine) bar.append(iconButton(ICON.retry, "再生成", regenerate));
+    if (bar.children.length) (node.querySelector(".content") ?? node).append(bar);
+  });
+}
+
+function renderChat() {
+  $("#messages").innerHTML = "";
+  current?.messages.forEach((m) => addMessage(m.role, m.content));
+  main.classList.toggle("empty", !current);
+  updateActions();
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+function renderHistory() {
+  const box = $("#history");
+  box.innerHTML = chats.length ? '<div class="hist-label">チャット履歴</div>' : "";
+  chats.forEach((chat) => {
+    const item = document.createElement("div");
+    item.className = "hist-item" + (chat === current ? " active" : "");
+    const title = document.createElement("button");
+    title.className = "hist-title";
+    title.textContent = chat.title;
+    title.onclick = () => openChat(chat);
+    const del = document.createElement("button");
+    del.className = "hist-del";
+    del.innerHTML = ICON.trash;
+    del.setAttribute("aria-label", "削除");
+    del.onclick = () => {
+      if (!confirm(`「${chat.title}」を削除しますか？`)) return;
+      chats = chats.filter((c) => c !== chat);
+      store.set("chats", chats);
+      if (chat === current) openChat(null); else renderHistory();
+    };
+    item.append(title, del);
+    box.append(item);
+  });
+}
+
+function openChat(chat) {
+  if (generating) stop();
+  current = chat;
+  closePreview();
+  renderChat();
+  renderHistory();
+  if (innerWidth <= 720) document.body.classList.add("side-closed");
+}
+
+function updateControls() {
+  sendBtn.innerHTML = generating ? ICON.stop : ICON.send;
+  sendBtn.classList.toggle("stop", generating);
+  sendBtn.setAttribute("aria-label", generating ? "停止" : "送信");
+  sendBtn.disabled = !generating && (!engine || loading || !input.value.trim());
+  select.disabled = loading || generating;
+}
+
+function resizeInput() {
+  input.style.height = "auto";
+  input.style.height = input.scrollHeight + "px";
+  updateControls();
+}
+
+// ---------- モデル ----------
+// WebLLMの英語の進捗表示を、分かりやすい日本語にする
+function progressMessage({ text = "", progress = 0 }) {
+  const label =
+    /from cache/i.test(text) ? "AIモデルを読み込んでいます" :
+    /fetching/i.test(text) ? "AIモデルをダウンロードしています（初回は時間がかかります）" :
+    "AIモデルを準備しています";
+  const percent = Math.floor(progress * 100);
+  return percent > 0 ? `${label}… ${percent}%` : `${label}…`;
+}
+
+async function loadModel() {
+  const modelId = select.value;
+  const bar = $("#progress");
+  if (!navigator.gpu) {
+    statusEl.textContent = "このブラウザはWebGPUに対応していないため、モデルを実行できません。最新のChromeやEdgeなどでお試しください。";
+    statusEl.classList.add("error");
+    return;
+  }
+  loading = true;
+  statusEl.classList.remove("error");
+  statusEl.textContent = "AIモデルを準備しています…";
+  bar.hidden = false;
+  updateControls();
+  try {
+    webllm ??= await import("https://esm.run/@mlc-ai/web-llm");
+    if (engine) { const old = engine; engine = null; await old.unload(); }
+    engine = await webllm.CreateMLCEngine(modelId, {
+      initProgressCallback: (r) => {
+        statusEl.textContent = progressMessage(r);
+        bar.firstElementChild.style.width = `${(r.progress || 0) * 100}%`;
+      },
+    });
+    store.set("model", modelId);
+    statusEl.textContent = `${select.selectedOptions[0].text} · 端末内で実行中。AIの回答は間違うことがあります。`;
+  } catch (e) {
+    console.error(e); // 詳しい原因は開発者ツールで確認できる
+    statusEl.textContent = "読み込みエラー: " + e.message;
+    statusEl.classList.add("error");
+  } finally {
+    loading = false;
+    bar.hidden = true;
+    bar.firstElementChild.style.width = "0";
+    updateControls();
+    updateActions();
+  }
+}
+
+// ---------- 生成 ----------
+function send() {
+  const text = input.value.trim();
+  if (!text || !engine || loading || generating) return;
+  if (!current) {
+    current = { title: text.slice(0, 30), messages: [] };
+    chats.unshift(current);
+    $("#messages").innerHTML = "";
+    main.classList.remove("empty");
+  }
+  current.messages.push({ role: "user", content: text });
+  addMessage("user", text);
+  input.value = "";
+  resizeInput();
+  renderHistory();
+  generate(current);
+}
+
+function regenerate() {
+  if (!current || !engine || generating) return;
+  if (current.messages.at(-1)?.role === "assistant") current.messages.pop();
+  renderChat();
+  generate(current);
+}
+
+async function generate(chat) {
+  generating = true;
+  stopRequested = false;
+  updateControls();
+  const { msg, body } = addMessage("assistant", "");
+  body.innerHTML = '<span class="typing"></span>';
+  updateActions();
+  scroller.scrollTop = scroller.scrollHeight;
+
+  let full = "", error = null, cutOff = false;
+  try {
+    const chunks = await engine.chat.completions.create({
+      messages: [SYSTEM, ...chat.messages.slice(-MAX_HISTORY)],
+      stream: true,
+      temperature: 0.3,        // 低めにして脱線を減らす
+      frequency_penalty: 0.5,  // 同じ言葉の繰り返しを抑える
+      max_tokens: MAX_TOKENS,  // 暴走しても必ず止まるようにする
+    });
+    if (stopRequested) engine.interruptGenerate();
+    for await (const chunk of chunks) {
+      full += chunk.choices[0]?.delta?.content || "";
+      if (chunk.choices[0]?.finish_reason === "length") cutOff = true;
+      // 上にスクロールして読んでいる間は追従しない
+      const atBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+      if (full) renderMarkdown(body, full);
+      if (atBottom && chat === current) scroller.scrollTop = scroller.scrollHeight;
+    }
+  } catch (e) {
+    error = e;
+  }
+
+  generating = false;
+  if (full) chat.messages.push({ role: "assistant", content: full });
+  else if (chat === current) {
+    body.textContent = error ? "" : "（回答は停止されました）";
+    if (!error) msg.querySelector(".typing")?.remove();
+  }
+  if (cutOff) {
+    const p = document.createElement("p");
+    p.className = "note";
+    p.textContent = "長くなりすぎたため、途中で打ち切りました。";
+    body.append(p);
+  }
+  if (error) {
+    const p = document.createElement("p");
+    p.className = "error";
+    p.textContent = "エラーが発生しました: " + error.message;
+    body.append(p);
+  }
+  store.set("chats", chats);
+  updateControls();
+  updateActions();
+}
+
+function stop() {
+  stopRequested = true;
+  engine?.interruptGenerate();
+}
+
+// ---------- イベント ----------
+$("#new-btn").innerHTML = ICON.edit + "新しいチャット";
+$("#theme-btn").innerHTML = ICON.theme + "テーマ切替";
+$("#menu-btn").innerHTML = ICON.menu;
+$("#preview-reload").innerHTML = ICON.retry;
+$("#preview-close").innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>');
+$("#preview-reload").onclick = () => openPreview($("#preview-frame").srcdoc);
+$("#preview-close").onclick = closePreview;
+
+$("#new-btn").onclick = () => { openChat(null); input.focus(); };
+$("#menu-btn").onclick = () => document.body.classList.toggle("side-closed");
+$("#overlay").onclick = () => document.body.classList.add("side-closed");
+$("#theme-btn").onclick = () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  store.set("theme", theme);
+};
+sendBtn.onclick = () => (generating ? stop() : send());
+input.oninput = resizeInput;
+input.onkeydown = (e) => {
+  // 日本語変換の確定Enterでは送信しない
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  if (matchMedia("(pointer: coarse)").matches) return; // スマホは改行
+  e.preventDefault();
+  send();
+};
+select.onchange = loadModel;
+document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+  input.value = c.textContent;
+  resizeInput();
+  input.focus();
+}));
+
+// ---------- 起動 ----------
+document.documentElement.dataset.theme =
+  store.get("theme", matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+if (innerWidth <= 720) document.body.classList.add("side-closed");
+select.value = store.get("model", select.options[0].value);
+if (!select.value) select.selectedIndex = 0;
+updateControls();
+renderHistory();
+
+// Markdownライブラリが読めなくても素のテキストで動く
+Promise.all([
+  import("https://cdn.jsdelivr.net/npm/marked/+esm"),
+  import("https://cdn.jsdelivr.net/npm/dompurify/+esm"),
+]).then(([m, p]) => {
+  marked = m.marked;
+  marked.use({ renderer: { html: (t) => (t.text ?? t).replace(/&/g, "&amp;").replace(/</g, "&lt;") } });
+  purify = p.default;
+  if (!generating) renderChat();
+}).catch(() => {});
+
+loadModel();
+</script>
+</body>
+</html>
